@@ -17,66 +17,12 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import { useEffect } from "react";
 import { Link } from "wouter";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { PageFaq, RelatedLinks } from "@/components/seo/PageExtras";
 
 export default function IndustrialMaintenance() {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-
-    const prevTitle = document.title;
-    document.title = "Mantenimiento Industrial | Servicios Integrados";
-
-    // Description meta tag
-    let descMeta = document.querySelector('meta[name="description"]');
-    const prevDesc = descMeta ? descMeta.getAttribute("content") : "";
-    if (descMeta) {
-      descMeta.setAttribute(
-        "content",
-        "Servicios de mantenimiento industrial preventivo, predictivo y correctivo para plantas y equipos. Más de 30 años de experiencia técnica en planta."
-      );
-    }
-
-    // Canonical link
-    let canonicalLink = document.querySelector('link[rel="canonical"]');
-    const prevCanonical = canonicalLink ? canonicalLink.getAttribute("href") : "";
-    if (canonicalLink) {
-      canonicalLink.setAttribute("href", "https://serviciosintegradosweb.com/mantenimiento-industrial/");
-    }
-
-    // OG Title
-    let ogTitleMeta = document.querySelector('meta[property="og:title"]');
-    const prevOgTitle = ogTitleMeta ? ogTitleMeta.getAttribute("content") : "";
-    if (ogTitleMeta) {
-      ogTitleMeta.setAttribute("content", "Mantenimiento Industrial | Servicios Integrados");
-    }
-
-    // OG Description
-    let ogDescMeta = document.querySelector('meta[property="og:description"]');
-    const prevOgDesc = ogDescMeta ? ogDescMeta.getAttribute("content") : "";
-    if (ogDescMeta) {
-      ogDescMeta.setAttribute(
-        "content",
-        "Servicios de mantenimiento industrial preventivo, predictivo y correctivo para plantas y equipos. Más de 30 años de experiencia técnica en planta."
-      );
-    }
-
-    // OG URL
-    let ogUrlMeta = document.querySelector('meta[property="og:url"]');
-    const prevOgUrl = ogUrlMeta ? ogUrlMeta.getAttribute("content") : "";
-    if (ogUrlMeta) {
-      ogUrlMeta.setAttribute("content", "https://serviciosintegradosweb.com/mantenimiento-industrial/");
-    }
-
-    return () => {
-      document.title = prevTitle;
-      if (descMeta && prevDesc) descMeta.setAttribute("content", prevDesc);
-      if (canonicalLink && prevCanonical) canonicalLink.setAttribute("href", prevCanonical);
-      if (ogTitleMeta && prevOgTitle) ogTitleMeta.setAttribute("content", prevOgTitle);
-      if (ogDescMeta && prevOgDesc) ogDescMeta.setAttribute("content", prevOgDesc);
-      if (ogUrlMeta && prevOgUrl) ogUrlMeta.setAttribute("content", prevOgUrl);
-    };
-  }, []);
+  usePageMeta("/mantenimiento-industrial/");
 
   return (
     <div className="min-h-screen bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">
@@ -340,6 +286,9 @@ export default function IndustrialMaintenance() {
             </div>
           </div>
         </section>
+
+        <PageFaq path="/mantenimiento-industrial/" />
+        <RelatedLinks path="/mantenimiento-industrial/" />
 
         {/* Contact CTA Section */}
         <section className="bg-[#6d28d9] px-5 py-16 md:px-10 md:py-20 text-white">

@@ -15,61 +15,12 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import { useEffect } from "react";
 import { Link } from "wouter";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { ArticleDates, ArticleExtraSection, PageFaq, RelatedLinks } from "@/components/seo/PageExtras";
 
 export default function PlantShutdownsArticle() {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-
-    const prevTitle = document.title;
-    document.title = "Paradas de Planta Industriales: Guía de Planificación | Servicios Integrados";
-
-    let descMeta = document.querySelector('meta[name="description"]');
-    const prevDesc = descMeta ? descMeta.getAttribute("content") : "";
-    if (descMeta) {
-      descMeta.setAttribute(
-        "content",
-        "Cómo planificar y ejecutar paradas de planta industriales: etapas críticas, coordinación de cuadrillas técnicas, seguridad y control de puesta en marcha."
-      );
-    }
-
-    let canonicalLink = document.querySelector('link[rel="canonical"]');
-    const prevCanonical = canonicalLink ? canonicalLink.getAttribute("href") : "";
-    if (canonicalLink) {
-      canonicalLink.setAttribute("href", "https://serviciosintegradosweb.com/blog/paradas-de-planta-industriales/");
-    }
-
-    let ogTitleMeta = document.querySelector('meta[property="og:title"]');
-    const prevOgTitle = ogTitleMeta ? ogTitleMeta.getAttribute("content") : "";
-    if (ogTitleMeta) {
-      ogTitleMeta.setAttribute("content", "Paradas de Planta Industriales: Guía de Planificación | Servicios Integrados");
-    }
-
-    let ogDescMeta = document.querySelector('meta[property="og:description"]');
-    const prevOgDesc = ogDescMeta ? ogDescMeta.getAttribute("content") : "";
-    if (ogDescMeta) {
-      ogDescMeta.setAttribute(
-        "content",
-        "Cómo planificar y ejecutar paradas de planta industriales: etapas críticas, coordinación de cuadrillas técnicas, seguridad y control de puesta en marcha."
-      );
-    }
-
-    let ogUrlMeta = document.querySelector('meta[property="og:url"]');
-    const prevOgUrl = ogUrlMeta ? ogUrlMeta.getAttribute("content") : "";
-    if (ogUrlMeta) {
-      ogUrlMeta.setAttribute("content", "https://serviciosintegradosweb.com/blog/paradas-de-planta-industriales/");
-    }
-
-    return () => {
-      document.title = prevTitle;
-      if (descMeta && prevDesc) descMeta.setAttribute("content", prevDesc);
-      if (canonicalLink && prevCanonical) canonicalLink.setAttribute("href", prevCanonical);
-      if (ogTitleMeta && prevOgTitle) ogTitleMeta.setAttribute("content", prevOgTitle);
-      if (ogDescMeta && prevOgDesc) ogDescMeta.setAttribute("content", prevOgDesc);
-      if (ogUrlMeta && prevOgUrl) ogUrlMeta.setAttribute("content", prevOgUrl);
-    };
-  }, []);
+  usePageMeta("/blog/paradas-de-planta-industriales/");
 
   return (
     <div className="min-h-screen bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">
@@ -109,6 +60,8 @@ export default function PlantShutdownsArticle() {
                 </span>
                 <span>•</span>
                 <span>Servicios Integrados — Ingeniería y Mantenimiento</span>
+                <span>•</span>
+                <ArticleDates path="/blog/paradas-de-planta-industriales/" />
               </div>
             </div>
 
@@ -165,6 +118,8 @@ export default function PlantShutdownsArticle() {
                 </ul>
               </div>
 
+              <ArticleExtraSection path="/blog/paradas-de-planta-industriales/" />
+
               {/* Contextual Service Callout */}
               <div className="rounded-2xl border border-[#a78bfa]/40 bg-gradient-to-br from-[#6d28d9]/25 via-[#10181d] to-[#162229] p-6 sm:p-8 mt-10">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#a78bfa]">
@@ -204,6 +159,8 @@ export default function PlantShutdownsArticle() {
                 </div>
               </div>
             </div>
+            <PageFaq path="/blog/paradas-de-planta-industriales/" tone="embedded" />
+            <RelatedLinks path="/blog/paradas-de-planta-industriales/" tone="embedded" />
           </div>
         </article>
       </main>

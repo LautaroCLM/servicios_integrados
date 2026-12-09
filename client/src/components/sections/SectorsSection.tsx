@@ -300,10 +300,10 @@ export function SectorsSection() {
             </div>
             <div className="mt-6 pt-4 border-t border-[#10181d]/10">
               <Link
-                href="/mantenimiento-industrial/"
+                href="/mantenimiento-maquinas-chocolate/"
                 className="inline-flex min-h-11 items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider text-[#6d28d9] hover:underline transition-colors"
               >
-                <span>Ver Mantenimiento Industrial</span>
+                <span>Ver mantenimiento de máquinas de chocolate</span>
                 <ArrowRight size={13} />
               </Link>
             </div>

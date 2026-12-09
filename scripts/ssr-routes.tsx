@@ -8,6 +8,7 @@ import IndustrialReliability from "../client/src/pages/IndustrialReliability.js"
 import MachiningTurnery from "../client/src/pages/MachiningTurnery.js";
 import StainlessSteelManufacturing from "../client/src/pages/StainlessSteelManufacturing.js";
 import IndustrialRefrigeration from "../client/src/pages/IndustrialRefrigeration.js";
+import ChocolateMachinesMaintenance from "../client/src/pages/ChocolateMachinesMaintenance.js";
 import IndustrialOvensMaintenance from "../client/src/pages/IndustrialOvensMaintenance.js";
 import BlogIndex from "../client/src/pages/BlogIndex.js";
 import PreventiveMaintenanceArticle from "../client/src/pages/articles/PreventiveMaintenanceArticle.js";
@@ -34,6 +35,8 @@ export const routesMap: Record<string, React.ComponentType> = {
   "/fabricacion-acero-inoxidable/": StainlessSteelManufacturing,
   "/refrigeracion-industrial": IndustrialRefrigeration,
   "/refrigeracion-industrial/": IndustrialRefrigeration,
+  "/mantenimiento-maquinas-chocolate": ChocolateMachinesMaintenance,
+  "/mantenimiento-maquinas-chocolate/": ChocolateMachinesMaintenance,
   "/mantenimiento-hornos-industriales": IndustrialOvensMaintenance,
   "/mantenimiento-hornos-industriales/": IndustrialOvensMaintenance,
   "/blog": BlogIndex,

@@ -28,6 +28,7 @@ const IndustrialReliability = page(() => import("@/pages/IndustrialReliability")
 const MachiningTurnery = page(() => import("@/pages/MachiningTurnery"));
 const StainlessSteelManufacturing = page(() => import("@/pages/StainlessSteelManufacturing"));
 const IndustrialRefrigeration = page(() => import("@/pages/IndustrialRefrigeration"));
+const ChocolateMachinesMaintenance = page(() => import("@/pages/ChocolateMachinesMaintenance"));
 const IndustrialOvensMaintenance = page(() => import("@/pages/IndustrialOvensMaintenance"));
 const BlogIndex = page(() => import("@/pages/BlogIndex"));
 const PreventiveMaintenanceArticle = page(() => import("@/pages/articles/PreventiveMaintenanceArticle"));
@@ -39,22 +40,6 @@ const RootCauseAnalysisArticle = page(() => import("@/pages/articles/RootCauseAn
 const AutonomousMaintenanceArticle = page(() => import("@/pages/articles/AutonomousMaintenanceArticle"));
 const PrivacyPolicy = page(() => import("@/pages/PrivacyPolicy"));
 const NotFound = page(() => import("@/pages/NotFound"));
-
-const AdminNovedades = lazy(() => import("./pages/AdminNovedades"));
-
-function AdminRoute() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#10181d] flex items-center justify-center text-white">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#a78bfa] border-t-transparent" />
-        </div>
-      }
-    >
-      <AdminNovedades />
-    </Suspense>
-  );
-}
 
 function Router() {
   return (
@@ -72,6 +57,8 @@ function Router() {
       <Route path={"/fabricacion-acero-inoxidable/"} component={StainlessSteelManufacturing} />
       <Route path={"/refrigeracion-industrial"} component={IndustrialRefrigeration} />
       <Route path={"/refrigeracion-industrial/"} component={IndustrialRefrigeration} />
+      <Route path={"/mantenimiento-maquinas-chocolate"} component={ChocolateMachinesMaintenance} />
+      <Route path={"/mantenimiento-maquinas-chocolate/"} component={ChocolateMachinesMaintenance} />
       <Route path={"/mantenimiento-hornos-industriales"} component={IndustrialOvensMaintenance} />
       <Route path={"/mantenimiento-hornos-industriales/"} component={IndustrialOvensMaintenance} />
       <Route path={"/blog"} component={BlogIndex} />
@@ -94,8 +81,6 @@ function Router() {
       <Route path={"/privacidad/"} component={PrivacyPolicy} />
       <Route path={"/politica-de-privacidad"} component={PrivacyPolicy} />
       <Route path={"/politica-de-privacidad/"} component={PrivacyPolicy} />
-      <Route path={"/panel-novedades-gestion-si"} component={AdminRoute} />
-      <Route path={"/panel-novedades-gestion-si/"} component={AdminRoute} />
       <Route path={"/404"} component={NotFound} />
       <Route path={"/404/"} component={NotFound} />
       {/* Final fallback route */}

@@ -1,42 +1,10 @@
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Lock, Mail, MessageSquare, Phone, Shield } from "lucide-react";
-import { useEffect } from "react";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Link } from "wouter";
 
 export default function PrivacyPolicy() {
   // Update SEO head metadata on mount and restore on unmount
-  useEffect(() => {
-    window.scrollTo(0, 0);
-
-    const prevTitle = document.title;
-    document.title = "Política de Privacidad | Servicios Integrados";
-
-    // Description meta tag
-    let descMeta = document.querySelector('meta[name="description"]');
-    const prevDesc = descMeta ? descMeta.getAttribute("content") : "";
-    if (descMeta) {
-      descMeta.setAttribute(
-        "content",
-        "Política de privacidad y tratamiento de datos personales de Servicios Integrados conforme a la Ley N° 25.326 de la República Argentina."
-      );
-    }
-
-    // Canonical link
-    let canonicalLink = document.querySelector('link[rel="canonical"]');
-    const prevCanonical = canonicalLink ? canonicalLink.getAttribute("href") : "";
-    if (canonicalLink) {
-      canonicalLink.setAttribute("href", "https://serviciosintegradosweb.com/privacidad/");
-    }
-
-    return () => {
-      document.title = prevTitle;
-      if (descMeta && prevDesc) {
-        descMeta.setAttribute("content", prevDesc);
-      }
-      if (canonicalLink && prevCanonical) {
-        canonicalLink.setAttribute("href", prevCanonical);
-      }
-    };
-  }, []);
+  usePageMeta("/privacidad/");
 
   return (
     <div className="min-h-screen bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">

@@ -176,7 +176,7 @@ function normalizeText(text: string): string {
 /**
  * Hybrid matching engine: Looks for an exact or high-confidence match
  * against predefined local FAQ answers. Returns the answer if matched, or null if it
- * should be handled by Gemini (freeform question).
+ * has no automatic answer (the chat then suggests WhatsApp).
  */
 export function findPredefinedResponse(query: string): string | null {
   if (!query || typeof query !== "string") return null;
@@ -323,6 +323,6 @@ export function findPredefinedResponse(query: string): string | null {
     return FAQ_DATA[10].answer;
   }
 
-  // No match -> Level 2: Gemini
+  // Sin coincidencia: el chat ofrece las preguntas sugeridas y WhatsApp
   return null;
 }

@@ -7,6 +7,10 @@ export function Hero() {
       <div className="absolute inset-0">
         <img
           src="/images/principal1.webp"
+          srcSet="/images/principal1-800.webp 800w, /images/principal1.webp 1200w"
+          sizes="100vw"
+          width={1200}
+          height={1600}
           alt="Planta de producción industrial de alimentos — Servicios Integrados"
           className="h-full w-full object-cover object-center opacity-80"
           loading="eager"
@@ -43,8 +47,8 @@ export function Hero() {
                 desde el HTML prerenderizado, sin esperar al JavaScript. Incluye la marca. */}
             <h1 className="headline max-w-[980px] text-[clamp(2.1rem,7vw,7.2rem)]">
               <span className="eyebrow mb-4 block text-[#a78bfa]">Servicios Integrados</span>
-              Mantenimiento industrial, ingeniería y{" "}
-              <span className="text-[#7c3aed]">confiabilidad.</span>
+              Mantenimiento industrial para la{" "}
+              <span className="text-[#7c3aed]">industria alimenticia.</span>
             </h1>
             <motion.div
               initial={{ opacity: 0, y: 18 }}

@@ -17,61 +17,12 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import { useEffect } from "react";
 import { Link } from "wouter";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { ArticleDates, ArticleExtraSection, PageFaq, RelatedLinks } from "@/components/seo/PageExtras";
 
 export default function IndustrialOverhaulArticle() {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-
-    const prevTitle = document.title;
-    document.title = "Overhaul Industrial: Qué es y Cuándo Realizarlo | Servicios Integrados";
-
-    let descMeta = document.querySelector('meta[name="description"]');
-    const prevDesc = descMeta ? descMeta.getAttribute("content") : "";
-    if (descMeta) {
-      descMeta.setAttribute(
-        "content",
-        "Qué es un overhaul industrial, cuándo conviene realizar un reacondicionamiento mayor en equipos de producción y cómo extiende la vida útil de los activos."
-      );
-    }
-
-    let canonicalLink = document.querySelector('link[rel="canonical"]');
-    const prevCanonical = canonicalLink ? canonicalLink.getAttribute("href") : "";
-    if (canonicalLink) {
-      canonicalLink.setAttribute("href", "https://serviciosintegradosweb.com/blog/overhaul-industrial/");
-    }
-
-    let ogTitleMeta = document.querySelector('meta[property="og:title"]');
-    const prevOgTitle = ogTitleMeta ? ogTitleMeta.getAttribute("content") : "";
-    if (ogTitleMeta) {
-      ogTitleMeta.setAttribute("content", "Overhaul Industrial: Qué es y Cuándo Realizarlo | Servicios Integrados");
-    }
-
-    let ogDescMeta = document.querySelector('meta[property="og:description"]');
-    const prevOgDesc = ogDescMeta ? ogDescMeta.getAttribute("content") : "";
-    if (ogDescMeta) {
-      ogDescMeta.setAttribute(
-        "content",
-        "Qué es un overhaul industrial, cuándo conviene realizar un reacondicionamiento mayor en equipos de producción y cómo extiende la vida útil de los activos."
-      );
-    }
-
-    let ogUrlMeta = document.querySelector('meta[property="og:url"]');
-    const prevOgUrl = ogUrlMeta ? ogUrlMeta.getAttribute("content") : "";
-    if (ogUrlMeta) {
-      ogUrlMeta.setAttribute("content", "https://serviciosintegradosweb.com/blog/overhaul-industrial/");
-    }
-
-    return () => {
-      document.title = prevTitle;
-      if (descMeta && prevDesc) descMeta.setAttribute("content", prevDesc);
-      if (canonicalLink && prevCanonical) canonicalLink.setAttribute("href", prevCanonical);
-      if (ogTitleMeta && prevOgTitle) ogTitleMeta.setAttribute("content", prevOgTitle);
-      if (ogDescMeta && prevOgDesc) ogDescMeta.setAttribute("content", prevOgDesc);
-      if (ogUrlMeta && prevOgUrl) ogUrlMeta.setAttribute("content", prevOgUrl);
-    };
-  }, []);
+  usePageMeta("/blog/overhaul-industrial/");
 
   return (
     <div className="min-h-screen bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">
@@ -111,6 +62,8 @@ export default function IndustrialOverhaulArticle() {
                 </span>
                 <span>•</span>
                 <span>Servicios Integrados — Ingeniería y Mantenimiento</span>
+                <span>•</span>
+                <ArticleDates path="/blog/overhaul-industrial/" />
               </div>
             </div>
 
@@ -159,6 +112,8 @@ export default function IndustrialOverhaulArticle() {
                 </p>
               </div>
 
+              <ArticleExtraSection path="/blog/overhaul-industrial/" />
+
               {/* Contextual Service Callout */}
               <div className="rounded-2xl border border-[#a78bfa]/40 bg-gradient-to-br from-[#6d28d9]/25 via-[#10181d] to-[#162229] p-6 sm:p-8 mt-10">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#a78bfa]">
@@ -198,6 +153,8 @@ export default function IndustrialOverhaulArticle() {
                 </div>
               </div>
             </div>
+            <PageFaq path="/blog/overhaul-industrial/" tone="embedded" />
+            <RelatedLinks path="/blog/overhaul-industrial/" tone="embedded" />
           </div>
         </article>
       </main>

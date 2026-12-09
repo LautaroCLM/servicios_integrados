@@ -7,16 +7,19 @@ import {
   MessageSquare,
   RefreshCw,
   Send,
-  Sparkles,
   User,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { ChatMessage } from "@shared/aiKnowledge";
 import { findPredefinedResponse, SUGGESTED_QUESTIONS } from "@/data/faqData";
-import { sendAiChatMessage } from "@/services/aiChatService";
 
-interface AIChatModalProps {
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  source?: "predefined" | "manual";
+}
+
+interface AutoReplyChatProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigateToContact: () => void;
@@ -25,14 +28,14 @@ interface AIChatModalProps {
 const INITIAL_MESSAGE: ChatMessage = {
   role: "assistant",
   content:
-    "Hola. Soy el asistente virtual de Servicios Integrados. Puedo ayudarte con información sobre nuestros servicios, especialidades, mantenimiento, visitas técnicas y formas de contacto.",
+    "Hola. Este es el asistente de respuestas automáticas de Servicios Integrados. Elegí una pregunta sugerida o escribí tu consulta sobre servicios, visitas técnicas, presupuestos o contacto.",
 };
 
-export function AIChatModal({ isOpen, onClose, onNavigateToContact }: AIChatModalProps) {
+export function AutoReplyChat({ isOpen, onClose, onNavigateToContact }: AutoReplyChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [showFaqDrawer, setShowFaqDrawer] = useState(false);
+  const [showFaqDrawer, setShowFaqDrawer] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -90,57 +93,20 @@ export function AIChatModal({ isOpen, onClose, onNavigateToContact }: AIChatModa
     const updatedMessages = [...messages, userMsg];
     setMessages(updatedMessages);
 
-    // =========================================================================
-    // 1. MENSAJES PREDEFINIDOS (Botones/chips) -> Simula breve escritura (<1s)
-    // (NO llama a Gemini, NO hace fetch, NO usa GEMINI_API_KEY)
-    // =========================================================================
-    if (source === "predefined") {
-      setIsLoading(true);
-      const localAnswer = findPredefinedResponse(text);
-      const answerText =
-        localAnswer ||
-        "En Servicios Integrados brindamos soluciones de mantenimiento industrial, visitas técnicas y asesoramiento especializado. Podés consultarnos directamente por WhatsApp al 11 4070-5211.";
-
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      setMessages((prev) => [...prev, { role: "assistant", content: answerText }]);
-      setIsLoading(false);
-      return;
-    }
-
-    // =========================================================================
-    // 2. MENSAJES MANUALES (Input de texto) -> Servicio IA (Gemini 2.5 Flash)
-    // =========================================================================
+    // Respuestas automáticas: todo se resuelve en el navegador con las preguntas
+    // frecuentes de faqData.ts. No hay IA ni llamadas a servidores.
     setIsLoading(true);
+    const localAnswer = findPredefinedResponse(text);
+    const answerText =
+      localAnswer ||
+      (source === "predefined"
+        ? "En Servicios Integrados brindamos soluciones de mantenimiento industrial, visitas técnicas y asesoramiento especializado. Podés consultarnos directamente por WhatsApp al 11 4070-5211."
+        : "No tengo una respuesta automática para esa consulta. Elegí una de las preguntas sugeridas o escribinos por WhatsApp al 11 4070-5211 y te responde una persona de nuestro equipo.");
 
-    try {
-      // Send history (excluding system messages, only recent turns)
-      const historyToSend = updatedMessages
-        .filter((m) => m.role === "user" || m.role === "assistant")
-        .slice(-6)
-        .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
-
-      const result = await sendAiChatMessage(text, historyToSend);
-
-      if (result.success && result.reply) {
-        setMessages((prev) => [...prev, { role: "assistant", content: result.reply! }]);
-      } else {
-        const fallbackMsg =
-          result.message ||
-          "El Asistente IA no se encuentra disponible temporalmente. Podés comunicarte directamente con nuestro equipo por WhatsApp al 11 4070-5211.";
-        setMessages((prev) => [...prev, { role: "assistant", content: fallbackMsg }]);
-      }
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content:
-            "Ocurrió un error de conexión al consultar al asistente. Podés contactarnos directamente por WhatsApp al 11 4070-5211 para atención inmediata.",
-        },
-      ]);
-    } finally {
-      setIsLoading(false);
-    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    setMessages((prev) => [...prev, { role: "assistant", content: answerText }]);
+    setIsLoading(false);
+    if (!localAnswer) setShowFaqDrawer(true);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -152,7 +118,7 @@ export function AIChatModal({ isOpen, onClose, onNavigateToContact }: AIChatModa
 
   const handleResetChat = () => {
     setMessages([INITIAL_MESSAGE]);
-    setShowFaqDrawer(false);
+    setShowFaqDrawer(true);
     setInputMessage("");
     setIsLoading(false);
   };
@@ -190,17 +156,13 @@ export function AIChatModal({ isOpen, onClose, onNavigateToContact }: AIChatModa
             <div className="shrink-0 bg-[#152026] border-b border-white/10 p-3 sm:p-4 flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#6d28d9] text-white shadow-md shadow-[#6d28d9]/30">
-                  <Sparkles size={18} className="animate-pulse text-[#fff7ee]" />
+                  <CircleHelp size={18} className="text-[#fff7ee]" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 id="ai-chat-title" className="font-display text-xs sm:text-sm font-bold text-white truncate">
-                      Asistente de Servicios Integrados
+                      Respuestas automáticas
                     </h3>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300 border border-emerald-500/30 shrink-0">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Online
-                    </span>
                   </div>
                   <p className="text-[11px] sm:text-[12px] font-medium text-[#fff7ee]/60 truncate">
                     ¿En qué podemos ayudarte?
@@ -261,7 +223,7 @@ export function AIChatModal({ isOpen, onClose, onNavigateToContact }: AIChatModa
                 );
               })}
 
-              {/* Loading typing indicator for Gemini freeform questions */}
+              {/* Indicador breve de "escribiendo" */}
               {isLoading && (
                 <div className="flex items-start gap-2.5">
                   <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 border border-white/15 text-[#a78bfa]">
@@ -359,7 +321,7 @@ export function AIChatModal({ isOpen, onClose, onNavigateToContact }: AIChatModa
                   maxLength={500}
                   disabled={isLoading}
                   placeholder="Escribe tu consulta aquí..."
-                  aria-label="Mensaje para el Asistente IA"
+                  aria-label="Consulta para respuestas automáticas"
                   className="flex-1 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-white/40 focus:border-[#a78bfa] focus:bg-white/10 focus:outline-none transition-all disabled:opacity-60"
                 />
                 <button
@@ -372,7 +334,7 @@ export function AIChatModal({ isOpen, onClose, onNavigateToContact }: AIChatModa
                 </button>
               </form>
               <p className="mt-1.5 text-center text-[11px] text-white/40">
-                Servicios Integrados · Respuestas inmediatas y asistencia técnica
+                Respuestas automáticas · Para casos puntuales, escribinos por WhatsApp
               </p>
             </div>
           </motion.div>
