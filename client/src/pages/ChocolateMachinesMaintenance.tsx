@@ -61,7 +61,7 @@ export default function ChocolateMachinesMaintenance() {
     <div className="min-h-screen bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">
       <Header />
 
-      <main className="pt-28 md:pt-36">
+      <main id="contenido" tabIndex={-1} className="pt-28 outline-none md:pt-36">
         <section className="relative px-5 pb-16 md:px-10 md:pb-24">
           <div className="mx-auto max-w-[1600px]">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#a78bfa] mb-6">

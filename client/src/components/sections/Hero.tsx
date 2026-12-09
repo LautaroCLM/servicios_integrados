@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 export function Hero() {
   return (
-    <section className="grain relative isolate min-h-[820px] overflow-hidden bg-[#10181d] md:min-h-screen">
+    <section className="grain relative isolate min-h-[100svh] overflow-hidden bg-[#10181d] md:min-h-screen">
       <div className="absolute inset-0">
         <img
           src="/images/principal1.webp"
@@ -37,7 +37,7 @@ export function Hero() {
         <span className="scroll-pulse h-20 w-px bg-[#6d28d9]" />
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-[820px] max-w-[1600px] flex-col justify-end px-5 pb-14 pt-32 md:min-h-screen md:px-10 md:pb-20">
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1600px] flex-col justify-end px-5 pb-14 pt-24 sm:pt-32 md:min-h-screen md:px-10 md:pb-20">
         <div className="grid max-w-[1100px] grid-cols-1">
           <div>
             {/* Una sola etiqueta antes del título (la marca, dentro del H1). Se quitaron el
@@ -56,10 +56,11 @@ export function Hero() {
               transition={{ delay: 0.7, duration: 0.65, ease: [0.23, 1, 0.32, 1] }}
               className="mt-8 flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between"
             >
-              <p className="max-w-[540px] text-[1rem] leading-7 text-[#fff7ee]/80">
+              {/* En celular los botones van antes del párrafo para que se vean en la primera pantalla */}
+              <p className="order-2 max-w-[540px] text-[1rem] leading-7 text-[#fff7ee]/80 sm:order-none">
                 Diseñamos, fabricamos, mantenemos y optimizamos equipos industriales para que su producción nunca se detenga. Más de 30 años de trayectoria, especialistas en el sector alimenticio.
               </p>
-              <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+              <div className="order-1 flex flex-col gap-4 sm:order-none sm:flex-row sm:flex-wrap">
                 <a href="#contacto" className="safety-button justify-center sm:w-auto">
                   Solicitar una reunión <ArrowUpRight size={17} />
                 </a>

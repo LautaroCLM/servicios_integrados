@@ -13,7 +13,13 @@ const navItems = [
   ["Contacto", "/#contacto"],
 ] as const;
 
-export function Brand({ inverse = false }: { inverse?: boolean }) {
+/**
+ * inverse: fondo oscuro. onAccent: fondo violeta (menú móvil).
+ * "Integrados" cambia de color según el fondo para mantener el contraste
+ * (el violeta #6d28d9 sobre carbón daba 2,5:1 y sobre violeta era invisible).
+ */
+export function Brand({ inverse = false, onAccent = false }: { inverse?: boolean; onAccent?: boolean }) {
+  const accentClass = onAccent ? "text-[#fff7ee] underline decoration-2 underline-offset-4" : inverse ? "text-[#a78bfa]" : "text-[#6d28d9]";
   return (
     <a href="/#inicio" aria-label="Servicios Integrados — Inicio" className="group flex items-center gap-3">
       <div className="relative h-11 w-11 overflow-hidden rounded-full border border-white/20 bg-white/10 p-1 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105">
@@ -25,9 +31,9 @@ export function Brand({ inverse = false }: { inverse?: boolean }) {
           className="h-full w-full object-contain"
         />
       </div>
-      <div className={inverse ? "text-[#fff7ee]" : "text-[#10181d]"}>
+      <div className={inverse || onAccent ? "text-[#fff7ee]" : "text-[#10181d]"}>
         <div className="font-display text-[1.25rem] font-bold leading-none tracking-[-0.05em] uppercase">
-          Servicios <span className="text-[#6d28d9]">Integrados</span>
+          Servicios <span className={accentClass}>Integrados</span>
         </div>
         <div className="mt-1 hidden text-[0.6875rem] font-bold uppercase tracking-[0.14em] opacity-80 sm:block">
           Mantenimiento · Ingeniería · Confiabilidad
@@ -66,6 +72,12 @@ export function Header() {
 
   return (
     <>
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-[#fff7ee] focus:px-4 focus:py-3 focus:font-display focus:text-sm focus:font-bold focus:text-[#10181d] focus:shadow-lg"
+      >
+        Saltar al contenido
+      </a>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
           scrolled
@@ -144,8 +156,8 @@ export function Header() {
         transition={{ duration: 0.42, ease: [0.77, 0, 0.175, 1] }}
         aria-hidden={!menuOpen}
       >
-        <div className="flex items-center justify-between">
-          <Brand inverse />
+        <div className="flex shrink-0 items-center justify-between">
+          <Brand onAccent />
           <button
             onClick={closeMenu}
             aria-label="Cerrar menú de navegación"
@@ -155,13 +167,14 @@ export function Header() {
             <X size={22} />
           </button>
         </div>
-        <nav className="my-auto flex flex-col gap-2 overflow-y-auto py-6" aria-label="Menú móvil">
+        {/* min-h-0 + flex-1: la lista hace scroll dentro de su espacio y no se superpone con el pie del panel */}
+        <nav className="-mx-5 my-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-5 py-2" aria-label="Menú móvil">
           {navItems.map(([name, href], index) => (
             <a
               onClick={closeMenu}
               key={href}
               href={href}
-              className="group flex items-center justify-between border-b border-[#fff7ee]/30 py-4 font-display text-3xl font-semibold tracking-[-.07em]"
+              className="group flex shrink-0 items-center justify-between border-b border-[#fff7ee]/30 py-3 font-display text-2xl font-semibold tracking-[-.07em] sm:py-4 sm:text-3xl"
             >
               <span>
                 <span className="mr-3 align-top font-display text-[.75rem] font-bold tracking-normal opacity-70">
@@ -172,7 +185,10 @@ export function Header() {
               <ArrowUpRight className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
             </a>
           ))}
-          <ul className="mt-4 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2" aria-label="Páginas de servicio">
+          <p className="mt-5 shrink-0 font-display text-xs font-bold uppercase tracking-[.12em] text-[#fff7ee]/80">
+            Páginas de servicio
+          </p>
+          <ul className="mt-1 grid shrink-0 grid-cols-1 gap-x-4 sm:grid-cols-2" aria-label="Páginas de servicio">
             {SERVICES.map((service) => (
               <li key={service.path}>
                 <a
@@ -186,7 +202,7 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        <p className="eyebrow text-[#fff7ee]/80">
+        <p className="eyebrow shrink-0 border-t border-[#fff7ee]/25 pt-4 text-[#fff7ee]/80">
           Ingeniería · Mantenimiento · Confiabilidad Industrial
         </p>
       </motion.div>

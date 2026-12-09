@@ -276,7 +276,7 @@ export function SectorsSection() {
 
         {/* Specialized machinery grids */}
         <div className="mt-16 grid gap-8 md:grid-cols-2">
-          <Reveal className="rounded-xl border border-[#10181d]/15 bg-[#f4f1e8] p-8 shadow-sm">
+          <Reveal className="rounded-xl border border-[#10181d]/15 bg-[#f4f1e8] p-5 shadow-sm sm:p-8">
             <div className="flex items-center justify-between border-b border-[#10181d]/15 pb-4">
               <h3 className="font-display text-2xl font-bold text-[#10181d]">
                 Líneas de Elaboración de Chocolate
@@ -288,7 +288,7 @@ export function SectorsSection() {
             <p className="mt-4 text-sm text-[#535a59]">
               Mantenimiento, reparación, calibración y puestas a punto:
             </p>
-            <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="mt-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
               {chocolateEquip.map((eq) => (
                 <div key={eq} className="flex items-center gap-2 text-xs font-semibold text-[#10181d]">
                   <span className="grid h-4 w-4 place-items-center rounded-full bg-[#6d28d9] text-white">
@@ -309,7 +309,7 @@ export function SectorsSection() {
             </div>
           </Reveal>
 
-          <Reveal delay={0.1} className="rounded-xl border border-[#10181d]/15 bg-[#f4f1e8] p-8 shadow-sm">
+          <Reveal delay={0.1} className="rounded-xl border border-[#10181d]/15 bg-[#f4f1e8] p-5 shadow-sm sm:p-8">
             <div className="flex items-center justify-between border-b border-[#10181d]/15 pb-4">
               <h3 className="font-display text-2xl font-bold text-[#10181d]">
                 Fabricación de Obleas
@@ -321,7 +321,7 @@ export function SectorsSection() {
             <p className="mt-4 text-sm text-[#535a59]">
               Overhaul, limpieza de placas, reemplazo de rodamientos y calibración:
             </p>
-            <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="mt-6 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
               {waferEquip.map((eq) => (
                 <div key={eq} className="flex items-center gap-2 text-xs font-semibold text-[#10181d]">
                   <span className="grid h-4 w-4 place-items-center rounded-full bg-[#6d28d9] text-white">

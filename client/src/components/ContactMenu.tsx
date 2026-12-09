@@ -22,6 +22,22 @@ export function ContactMenu() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isFaqModalOpen, setIsFaqModalOpen] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
+  // true mientras el formulario de contacto está en pantalla: el botón se oculta
+  // para no tapar los campos (antes cubría "Nombre completo" en tablet y celular).
+  const [isFormVisible, setIsFormVisible] = useState(false);
+
+  useEffect(() => {
+    const form = document.getElementById("contacto");
+    if (!form || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsFormVisible(entry.isIntersecting),
+      { rootMargin: "0px 0px -15% 0px" }
+    );
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
+
+  const isHidden = isFormVisible && !isMenuOpen && !isChatOpen && !isFaqModalOpen;
 
   // Bloquea el scroll mientras el modal de preguntas frecuentes está abierto
   useEffect(() => {
@@ -122,7 +138,11 @@ export function ContactMenu() {
           celular) para tapar lo mínimo del contenido. */}
       <div
         ref={menuContainerRef}
-        className="fixed z-40 flex flex-col items-start gap-2.5 bottom-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))]"
+        className={`fixed z-40 flex flex-col items-start gap-2.5 bottom-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))] transition-[opacity,transform] duration-200 ${
+          isHidden ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100"
+        }`}
+        aria-hidden={isHidden || undefined}
+        inert={isHidden || undefined}
         style={{
           left: "calc(1.5rem + env(safe-area-inset-left, 0px))",
         }}
@@ -283,6 +303,7 @@ export function ContactMenu() {
           aria-haspopup="true"
           aria-expanded={isMenuOpen}
           aria-controls="contact-menu"
+          data-focus-return
           aria-label={isMenuOpen ? "Cerrar menú de contacto" : "Abrir menú de contacto y respuestas rápidas"}
         >
           <motion.div

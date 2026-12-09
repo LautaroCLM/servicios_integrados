@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <div id="inicio" className="bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white">
       <Header />
-      <main>
+      <main id="contenido" tabIndex={-1} className="outline-none">
         <Hero />
         <TrustBand />
         <AboutSection />

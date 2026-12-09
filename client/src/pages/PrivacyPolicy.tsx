@@ -1,5 +1,7 @@
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Lock, Mail, MessageSquare, Phone, Shield } from "lucide-react";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { Footer } from "@/components/sections/Footer";
+import { Header } from "@/components/sections/Header";
 import { Link } from "wouter";
 
 export default function PrivacyPolicy() {
@@ -7,53 +9,11 @@ export default function PrivacyPolicy() {
   usePageMeta("/privacidad/");
 
   return (
-    <div className="min-h-screen bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">
-      {/* Top Header Bar */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#10181d]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[76px] max-w-[1600px] items-center justify-between px-5 md:h-[88px] md:px-10">
-          <Link
-            href="/"
-            aria-label="Servicios Integrados — Volver al Inicio"
-            className="group flex items-center gap-3 cursor-pointer"
-          >
-            <div className="relative h-11 w-11 overflow-hidden rounded-full border border-white/20 bg-white/10 p-1 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105">
-              <img
-                src="/img/logoapp2.webp"
-                alt="Servicios Integrados — Mantenimiento, Ingeniería y Confiabilidad Industrial"
-                loading="eager"
-                decoding="async"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <div className="text-[#fff7ee]">
-              <div className="font-display text-[1.25rem] font-bold leading-none tracking-[-0.05em] uppercase">
-                Servicios <span className="text-[#a78bfa]">Integrados</span>
-              </div>
-              <div className="mt-1 hidden text-[0.6875rem] font-bold uppercase tracking-[0.14em] opacity-80 sm:block">
-                Mantenimiento · Ingeniería · Confiabilidad
-              </div>
-            </div>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 font-display text-xs font-bold uppercase tracking-[.09em] text-[#fff7ee] transition-all hover:bg-white/10 cursor-pointer"
-            >
-              <ArrowLeft size={15} /> Volver al Inicio
-            </Link>
-            <a
-              href="/#contacto"
-              className="hidden sm:inline-flex items-center gap-2 rounded-lg bg-[#6d28d9] px-4 py-2 font-display text-xs font-bold uppercase tracking-[.09em] text-white transition-all hover:bg-[#5b21b6]"
-            >
-              Contacto Directo <ArrowUpRight size={15} />
-            </a>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen overflow-x-clip bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">
+      <Header />
 
       {/* Main Privacy Policy Container */}
-      <main className="relative mx-auto max-w-4xl px-5 py-12 md:py-20 flex-1">
+      <main id="contenido" tabIndex={-1} className="relative mx-auto w-full outline-none max-w-4xl flex-1 px-5 pb-12 pt-28 md:pb-20 md:pt-36">
         {/* Ambient background glow */}
         <div className="pointer-events-none absolute -left-20 top-20 h-72 w-72 rounded-full bg-[#6d28d9]/15 blur-3xl" />
         <div className="pointer-events-none absolute -right-20 top-80 h-72 w-72 rounded-full bg-[#7c3aed]/10 blur-3xl" />
@@ -251,21 +211,7 @@ export default function PrivacyPolicy() {
         </div>
       </main>
 
-      {/* Footer Bar */}
-      <footer className="border-t border-white/10 bg-[#10181d] px-5 py-6 text-xs text-[#fff7ee]/50">
-        <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left md:px-10">
-          <p>© {new Date().getFullYear()} Servicios Integrados — Mantenimiento, Ingeniería y Confiabilidad Industrial.</p>
-          <div className="flex items-center gap-4">
-            <a href="tel:+5491150705211" className="hover:text-white transition-colors">
-              Tel: +54 9 11 5070-5211
-            </a>
-            <span>•</span>
-            <a href="mailto:antonioa@serviciosintegradosweb.com" className="hover:text-white transition-colors">
-              antonioa@serviciosintegradosweb.com
-            </a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

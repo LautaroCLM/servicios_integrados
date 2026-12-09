@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { findPredefinedResponse, SUGGESTED_QUESTIONS } from "@/data/faqData";
 
 interface ChatMessage {
@@ -38,6 +39,18 @@ export function AutoReplyChat({ isOpen, onClose, onNavigateToContact }: AutoRepl
   const [showFaqDrawer, setShowFaqDrawer] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // En celular el chat ocupa toda la pantalla (es modal): el foco no sale de él.
+  // En escritorio es un panel flotante: solo se devuelve el foco al cerrarlo.
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsSmallScreen(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  useFocusTrap(dialogRef, isOpen, isSmallScreen);
 
   // Auto scroll to latest message
   const scrollToBottom = () => {
@@ -146,7 +159,9 @@ export function AutoReplyChat({ isOpen, onClose, onNavigateToContact }: AutoRepl
             transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
             style={{ transformOrigin: "bottom left" }}
             className="fixed z-[60] inset-x-3 bottom-3 sm:inset-x-auto sm:left-6 sm:bottom-24 w-auto sm:w-[410px] md:w-[430px] h-[calc(100dvh-1.5rem)] max-h-[580px] sm:h-[min(540px,calc(100dvh-7.5rem))] sm:max-h-[calc(100dvh-7.5rem)] flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-white/15 bg-[#10181d] text-[#fff7ee] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.08)] select-text"
+            ref={dialogRef}
             role="dialog"
+            aria-modal={isSmallScreen || undefined}
             aria-labelledby="ai-chat-title"
           >
             {/* Top Purple Accent Line */}

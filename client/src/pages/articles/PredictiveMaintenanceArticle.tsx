@@ -28,7 +28,7 @@ export default function PredictiveMaintenanceArticle() {
     <div className="min-h-screen bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">
       <Header />
 
-      <main className="pt-28 md:pt-36">
+      <main id="contenido" tabIndex={-1} className="pt-28 outline-none md:pt-36">
         <article className="px-5 pb-16 md:px-10 md:pb-24">
           <div className="mx-auto max-w-4xl">
             {/* Breadcrumb Navigation */}
