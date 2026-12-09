@@ -1,3 +1,4 @@
+import { Footer } from "@/components/sections/Footer";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -193,28 +194,7 @@ export default function NotFound() {
       </main>
 
       {/* Footer Bar */}
-      <footer className="border-t border-white/10 bg-[#10181d] px-5 py-6 text-xs text-[#fff7ee]/50">
-        <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left md:px-10">
-          <p>© {new Date().getFullYear()} <strong>Servicios Integrados</strong> — Mantenimiento, Ingeniería y Confiabilidad Industrial.</p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <a href="tel:+5491150705211" className="hover:text-white transition-colors">
-              Tel: +54 9 11 5070-5211
-            </a>
-            <span>•</span>
-            <a href="https://wa.me/5491140705211" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
-              WhatsApp: 11 4070-5211
-            </a>
-            <span>•</span>
-            <a href="mailto:antonioa@serviciosintegradosweb.com" className="hover:text-white transition-colors">
-              antonioa@serviciosintegradosweb.com
-            </a>
-            <span>•</span>
-            <a href="/privacidad/" className="text-[#a78bfa] underline hover:text-white transition-colors">
-              Política de Privacidad
-            </a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

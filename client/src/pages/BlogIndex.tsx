@@ -20,8 +20,8 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import { useEffect } from "react";
 import { Link } from "wouter";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 interface ArticleSummary {
   slug: string;
@@ -108,63 +108,13 @@ const ARTICLES_LIST: ArticleSummary[] = [
 ];
 
 export default function BlogIndex() {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-
-    const prevTitle = document.title;
-    document.title = "Artículos Técnicos e Ingeniería de Mantenimiento | Servicios Integrados";
-
-    let descMeta = document.querySelector('meta[name="description"]');
-    const prevDesc = descMeta ? descMeta.getAttribute("content") : "";
-    if (descMeta) {
-      descMeta.setAttribute(
-        "content",
-        "Publicaciones técnicas y guías prácticas sobre mantenimiento industrial, ingeniería de confiabilidad, overhaul, paradas de planta y mecanizado de precisión."
-      );
-    }
-
-    let canonicalLink = document.querySelector('link[rel="canonical"]');
-    const prevCanonical = canonicalLink ? canonicalLink.getAttribute("href") : "";
-    if (canonicalLink) {
-      canonicalLink.setAttribute("href", "https://serviciosintegradosweb.com/blog/");
-    }
-
-    let ogTitleMeta = document.querySelector('meta[property="og:title"]');
-    const prevOgTitle = ogTitleMeta ? ogTitleMeta.getAttribute("content") : "";
-    if (ogTitleMeta) {
-      ogTitleMeta.setAttribute("content", "Artículos Técnicos e Ingeniería de Mantenimiento | Servicios Integrados");
-    }
-
-    let ogDescMeta = document.querySelector('meta[property="og:description"]');
-    const prevOgDesc = ogDescMeta ? ogDescMeta.getAttribute("content") : "";
-    if (ogDescMeta) {
-      ogDescMeta.setAttribute(
-        "content",
-        "Publicaciones técnicas y guías prácticas sobre mantenimiento industrial, ingeniería de confiabilidad, overhaul, paradas de planta y mecanizado de precisión."
-      );
-    }
-
-    let ogUrlMeta = document.querySelector('meta[property="og:url"]');
-    const prevOgUrl = ogUrlMeta ? ogUrlMeta.getAttribute("content") : "";
-    if (ogUrlMeta) {
-      ogUrlMeta.setAttribute("content", "https://serviciosintegradosweb.com/blog/");
-    }
-
-    return () => {
-      document.title = prevTitle;
-      if (descMeta && prevDesc) descMeta.setAttribute("content", prevDesc);
-      if (canonicalLink && prevCanonical) canonicalLink.setAttribute("href", prevCanonical);
-      if (ogTitleMeta && prevOgTitle) ogTitleMeta.setAttribute("content", prevOgTitle);
-      if (ogDescMeta && prevOgDesc) ogDescMeta.setAttribute("content", prevOgDesc);
-      if (ogUrlMeta && prevOgUrl) ogUrlMeta.setAttribute("content", prevOgUrl);
-    };
-  }, []);
+  usePageMeta("/blog/");
 
   return (
     <div className="min-h-screen bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">
       <Header />
 
-      <main className="pt-28 md:pt-36">
+      <main id="contenido" tabIndex={-1} className="pt-28 outline-none md:pt-36">
         {/* Hero Section */}
         <section className="relative px-5 pb-16 md:px-10 md:pb-24">
           <div className="mx-auto max-w-[1600px]">
