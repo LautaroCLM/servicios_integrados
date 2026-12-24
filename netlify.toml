@@ -17,26 +17,6 @@
   status = 200
   force = true
 
-# Proxy /api/ai-chat to the Netlify serverless function
-[[redirects]]
-  from = "/api/ai-chat"
-  to = "/.netlify/functions/ai-chat"
-  status = 200
-  force = true
-
-# Proxy /api/admin-novedades to the Netlify serverless function
-[[redirects]]
-  from = "/api/admin-novedades"
-  to = "/.netlify/functions/admin-novedades"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/admin-novedades/*"
-  to = "/.netlify/functions/admin-novedades"
-  status = 200
-  force = true
-
 # Redirección canónica 301 directa a /privacidad/
 [[redirects]]
   from = "/politica-de-privacidad"
@@ -50,16 +30,12 @@
   status = 301
   force = true
 
-# Panel admin SPA
+# La ruta /404 debe responder 404 (antes devolvía 200)
 [[redirects]]
-  from = "/panel-novedades-gestion-si"
-  to = "/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/panel-novedades-gestion-si/*"
-  to = "/index.html"
-  status = 200
+  from = "/404"
+  to = "/404.html"
+  status = 404
+  force = true
 
 # 404 personalizado para rutas inexistentes
 [[redirects]]

@@ -18,67 +18,18 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import { useEffect } from "react";
 import { Link } from "wouter";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { ArticleDates, ArticleExtraSection, PageFaq, RelatedLinks } from "@/components/seo/PageExtras";
 
 export default function RootCauseAnalysisArticle() {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-
-    const prevTitle = document.title;
-    document.title = "Análisis de Causa Raíz (RCA) en Mantenimiento | Servicios Integrados";
-
-    let descMeta = document.querySelector('meta[name="description"]');
-    const prevDesc = descMeta ? descMeta.getAttribute("content") : "";
-    if (descMeta) {
-      descMeta.setAttribute(
-        "content",
-        "Cómo aplicar el Análisis de Causa Raíz (RCA) en mantenimiento industrial para erradicar fallas repetitivas y optimizar la disponibilidad en planta."
-      );
-    }
-
-    let canonicalLink = document.querySelector('link[rel="canonical"]');
-    const prevCanonical = canonicalLink ? canonicalLink.getAttribute("href") : "";
-    if (canonicalLink) {
-      canonicalLink.setAttribute("href", "https://serviciosintegradosweb.com/blog/analisis-causa-raiz-mantenimiento/");
-    }
-
-    let ogTitleMeta = document.querySelector('meta[property="og:title"]');
-    const prevOgTitle = ogTitleMeta ? ogTitleMeta.getAttribute("content") : "";
-    if (ogTitleMeta) {
-      ogTitleMeta.setAttribute("content", "Análisis de Causa Raíz (RCA) en Mantenimiento | Servicios Integrados");
-    }
-
-    let ogDescMeta = document.querySelector('meta[property="og:description"]');
-    const prevOgDesc = ogDescMeta ? ogDescMeta.getAttribute("content") : "";
-    if (ogDescMeta) {
-      ogDescMeta.setAttribute(
-        "content",
-        "Cómo aplicar el Análisis de Causa Raíz (RCA) en mantenimiento industrial para erradicar fallas repetitivas y optimizar la disponibilidad en planta."
-      );
-    }
-
-    let ogUrlMeta = document.querySelector('meta[property="og:url"]');
-    const prevOgUrl = ogUrlMeta ? ogUrlMeta.getAttribute("content") : "";
-    if (ogUrlMeta) {
-      ogUrlMeta.setAttribute("content", "https://serviciosintegradosweb.com/blog/analisis-causa-raiz-mantenimiento/");
-    }
-
-    return () => {
-      document.title = prevTitle;
-      if (descMeta && prevDesc) descMeta.setAttribute("content", prevDesc);
-      if (canonicalLink && prevCanonical) canonicalLink.setAttribute("href", prevCanonical);
-      if (ogTitleMeta && prevOgTitle) ogTitleMeta.setAttribute("content", prevOgTitle);
-      if (ogDescMeta && prevOgDesc) ogDescMeta.setAttribute("content", prevOgDesc);
-      if (ogUrlMeta && prevOgUrl) ogUrlMeta.setAttribute("content", prevOgUrl);
-    };
-  }, []);
+  usePageMeta("/blog/analisis-causa-raiz-mantenimiento/");
 
   return (
     <div className="min-h-screen bg-[#10181d] text-[#fff7ee] selection:bg-[#6d28d9] selection:text-white flex flex-col justify-between">
       <Header />
 
-      <main className="pt-28 md:pt-36">
+      <main id="contenido" tabIndex={-1} className="pt-28 outline-none md:pt-36">
         <article className="px-5 pb-16 md:px-10 md:pb-24">
           <div className="mx-auto max-w-4xl">
             {/* Breadcrumb Navigation */}
@@ -112,6 +63,8 @@ export default function RootCauseAnalysisArticle() {
                 </span>
                 <span>•</span>
                 <span>Servicios Integrados — Ingeniería y Mantenimiento</span>
+                <span>•</span>
+                <ArticleDates path="/blog/analisis-causa-raiz-mantenimiento/" />
               </div>
             </div>
 
@@ -186,6 +139,8 @@ export default function RootCauseAnalysisArticle() {
                 </p>
               </div>
 
+              <ArticleExtraSection path="/blog/analisis-causa-raiz-mantenimiento/" />
+
               {/* Contextual Service Callout */}
               <div className="rounded-2xl border border-[#a78bfa]/40 bg-gradient-to-br from-[#6d28d9]/25 via-[#10181d] to-[#162229] p-6 sm:p-8 mt-10">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#a78bfa]">
@@ -225,6 +180,8 @@ export default function RootCauseAnalysisArticle() {
                 </div>
               </div>
             </div>
+            <PageFaq path="/blog/analisis-causa-raiz-mantenimiento/" tone="embedded" />
+            <RelatedLinks path="/blog/analisis-causa-raiz-mantenimiento/" tone="embedded" />
           </div>
         </article>
       </main>

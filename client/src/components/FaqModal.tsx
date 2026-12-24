@@ -9,7 +9,8 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { FAQ_CATEGORIES, FAQ_DATA, type FaqItem } from "@/data/faqData";
 
 interface FaqModalProps {
@@ -35,6 +36,9 @@ export function FaqModal({ isOpen, onClose, onNavigateToContact }: FaqModalProps
       };
     }
   }, [isOpen]);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, isOpen);
 
   // Handle ESC key to close
   useEffect(() => {
@@ -97,6 +101,7 @@ export function FaqModal({ isOpen, onClose, onNavigateToContact }: FaqModalProps
     <AnimatePresence>
       {isOpen && (
         <div
+          ref={dialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8"
           role="dialog"
           aria-modal="true"

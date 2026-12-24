@@ -1,12 +1,13 @@
+import { ARTICLES, SERVICES } from "@shared/seo";
 import { Brand } from "./Header";
 
 const navItems = [
   ["Nosotros", "/#nosotros"],
-  ["Servicio", "/#servicios"],
+  ["Servicios", "/#servicios"],
   ["Especialista", "/#especialidad"],
   ["Entrenamiento", "/#metodo-faro"],
   ["Metodología", "/#metodologia"],
-  ["Cliente", "/#clientes"],
+  ["Clientes", "/#clientes"],
   ["Contacto", "/#contacto"],
 ] as const;
 
@@ -26,6 +27,39 @@ export function Footer() {
                 {name}
               </a>
             ))}
+          </nav>
+        </div>
+
+        <div className="grid gap-10 border-b border-[#fff7ee]/15 pb-12 sm:grid-cols-2">
+          <nav aria-label="Servicios">
+            <p className="font-display text-xs font-bold uppercase tracking-[.09em] text-[#a78bfa]">Servicios</p>
+            <ul className="mt-4 grid gap-1">
+              {SERVICES.map((service) => (
+                <li key={service.path}>
+                  <a
+                    href={service.path}
+                    className="inline-flex min-h-9 items-center text-sm text-[#fff7ee]/75 transition-colors hover:text-white"
+                  >
+                    {service.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="Artículos técnicos">
+            <p className="font-display text-xs font-bold uppercase tracking-[.09em] text-[#a78bfa]">Blog técnico</p>
+            <ul className="mt-4 grid gap-1">
+              {ARTICLES.map((article) => (
+                <li key={article.path}>
+                  <a
+                    href={article.path}
+                    className="inline-flex min-h-9 items-center text-sm text-[#fff7ee]/75 transition-colors hover:text-white"
+                  >
+                    {article.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </nav>
         </div>
 

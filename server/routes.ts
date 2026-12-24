@@ -1,8 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { contactSchema } from "../shared/contactSchema.js";
 import { sendContactEmail } from "./email.js";
-import { processAiChatMessage } from "./aiService.js";
-import { handleAdminNovedadesRequest } from "./adminNovedadesHandler.js";
 
 export const apiRouter = Router();
 
@@ -130,54 +128,3 @@ apiRouter.post("/contact", async (req: Request, res: Response): Promise<void> =>
     });
   }
 });
-
-/**
- * POST /api/ai-chat
- * Endpoint for processing AI assistant chat requests securely.
- */
-apiRouter.post("/ai-chat", async (req: Request, res: Response): Promise<void> => {
-  try {
-    const clientIp =
-      (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
-      req.socket.remoteAddress ||
-      "127.0.0.1";
-
-    const result = await processAiChatMessage(req.body, clientIp);
-    res.status(200).json(result);
-  } catch (error) {
-    console.error("❌ Error no controlado en /api/ai-chat:", error);
-    res.status(500).json({
-      success: false,
-      message:
-        "Ocurrió un error inesperado al procesar la consulta. Por favor comuníquese por WhatsApp al 11 4070-5211.",
-    });
-  }
-});
-
-/**
- * ALL /api/admin-novedades
- * Administration endpoint for managing novedades securely.
- */
-apiRouter.all("/admin-novedades*", async (req: Request, res: Response): Promise<void> => {
-  try {
-    const pathParts = req.path.split("/").filter(Boolean);
-    const lastPart = pathParts[pathParts.length - 1];
-    let action = (req.query.action as string) || (lastPart && lastPart !== "admin-novedades" ? lastPart : "");
-    if (!action && req.body?.action) action = req.body.action;
-    if (!action) action = req.method === "GET" ? "list" : "verify";
-
-    const authHeader = req.headers.authorization || null;
-    const clientIp = req.socket.remoteAddress || "unknown";
-    const result = await handleAdminNovedadesRequest(action, req.body, authHeader, clientIp);
-    res.status(result.status).json(result.data);
-  } catch (error: any) {
-    console.error("❌ Error en Express /api/admin-novedades:", error);
-    res.status(500).json({
-      success: false,
-      message: "Error interno del servidor al procesar la operación administrativa.",
-      error: error?.message,
-    });
-  }
-});
-
-

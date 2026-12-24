@@ -2,107 +2,27 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
+import { buildJsonLd, buildSitemapXml, DEFAULT_OG_IMAGE, PAGES, SITE_URL } from "../shared/seo";
+import { PAGE_FAQS } from "../shared/pageContent";
+import { FAQ_DATA } from "../client/src/data/faqData";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, "..");
 const DIST_PUBLIC = path.resolve(PROJECT_ROOT, "dist", "public");
 
-interface PageMeta {
-  title: string;
-  description: string;
-  canonical: string;
-  ogTitle?: string;
-  ogDescription?: string;
+function escapeAttr(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-const PAGES_METADATA: Record<string, PageMeta> = {
-  "/": {
-    title: "Servicios Integrados | Mantenimiento Industrial, Ingeniería y Confiabilidad",
-    description: "Servicios Integrados brinda soluciones de mantenimiento industrial, ingeniería y confiabilidad para la industria, con más de 30 años de experiencia.",
-    canonical: "https://serviciosintegradosweb.com/",
-  },
-  "/mantenimiento-industrial/": {
-    title: "Mantenimiento Industrial | Servicios Integrados",
-    description: "Servicios de mantenimiento industrial preventivo, predictivo y correctivo para plantas y equipos. Más de 30 años de experiencia técnica en planta.",
-    canonical: "https://serviciosintegradosweb.com/mantenimiento-industrial/",
-  },
-  "/ingenieria-de-mantenimiento/": {
-    title: "Ingeniería de Mantenimiento | Servicios Integrados",
-    description: "Servicios de ingeniería de mantenimiento mecánico y de procesos, optimización de maquinaria y desarrollo de proyectos industriales.",
-    canonical: "https://serviciosintegradosweb.com/ingenieria-de-mantenimiento/",
-  },
-  "/confiabilidad-industrial/": {
-    title: "Confiabilidad Industrial | Servicios Integrados",
-    description: "Soluciones en confiabilidad industrial, planes LIL, RCM y formación de mandos técnicos para asegurar la continuidad operativa de planta.",
-    canonical: "https://serviciosintegradosweb.com/confiabilidad-industrial/",
-  },
-  "/torneria-mecanizado/": {
-    title: "Tornería y Mecanizado Industrial 24 hs | Servicios Integrados",
-    description: "Taller de tornería y mecanizado con servicio de guardia 24 hs para urgencias de planta. Fabricación de repuestos según muestra o plano.",
-    canonical: "https://serviciosintegradosweb.com/torneria-mecanizado/",
-  },
-  "/fabricacion-acero-inoxidable/": {
-    title: "Fabricación en Acero Inoxidable y Piping Sanitario | Servicios Integrados",
-    description: "Fabricación e instalación de cañerías sanitarias, silos, termos, tolvas y estructuras en acero inoxidable AISI 304 y 316L para industria alimentaria.",
-    canonical: "https://serviciosintegradosweb.com/fabricacion-acero-inoxidable/",
-  },
-  "/refrigeracion-industrial/": {
-    title: "Refrigeración Industrial y Mantenimiento de Chillers | Servicios Integrados",
-    description: "Servicio especializado de mantenimiento preventivo, overhaul y diagnóstico de chillers, torres de enfriamiento y compresores de refrigeración industrial.",
-    canonical: "https://serviciosintegradosweb.com/refrigeracion-industrial/",
-  },
-  "/mantenimiento-hornos-industriales/": {
-    title: "Mantenimiento de Hornos Industriales y Placas Wafer | Servicios Integrados",
-    description: "Servicio especializado de mantenimiento, limpieza técnica sin desgaste abrasivo, calibración de paralelismo y overhaul de planchas de cocción para hornos de obleas.",
-    canonical: "https://serviciosintegradosweb.com/mantenimiento-hornos-industriales/",
-  },
-  "/blog/": {
-    title: "Artículos Técnicos e Ingeniería de Mantenimiento | Servicios Integrados",
-    description: "Guías técnicas, análisis y buenas prácticas sobre mantenimiento preventivo, predictivo, paradas de planta y confiabilidad industrial.",
-    canonical: "https://serviciosintegradosweb.com/blog/",
-  },
-  "/blog/mantenimiento-preventivo-industrial/": {
-    title: "Mantenimiento Preventivo Industrial: Guía y Aplicación | Servicios Integrados",
-    description: "Estrategias, periodicidad, planes LIL y mejores prácticas de mantenimiento preventivo para maximizar la disponibilidad de planta y evitar fallas no programadas.",
-    canonical: "https://serviciosintegradosweb.com/blog/mantenimiento-preventivo-industrial/",
-  },
-  "/blog/mantenimiento-predictivo-industrial/": {
-    title: "Mantenimiento Predictivo Industrial: Técnicas y Utilidad | Servicios Integrados",
-    description: "Técnicas de análisis de vibraciones, termografía, análisis de aceite y monitoreo de condición para anticipar averías en plantas de producción continua.",
-    canonical: "https://serviciosintegradosweb.com/blog/mantenimiento-predictivo-industrial/",
-  },
-  "/blog/mantenimiento-correctivo-vs-preventivo/": {
-    title: "Mantenimiento Correctivo vs Preventivo: Diferencias Clave | Servicios Integrados",
-    description: "Análisis comparativo de costos, tiempos de inactividad, seguridad y planificación operativa entre mantenimiento correctivo de emergencia y planes preventivos.",
-    canonical: "https://serviciosintegradosweb.com/blog/mantenimiento-correctivo-vs-preventivo/",
-  },
-  "/blog/paradas-de-planta-industriales/": {
-    title: "Paradas de Planta Industriales: Guía de Planificación | Servicios Integrados",
-    description: "Metodología integral para planificar, coordinar recursos, gestionar repuestos críticos y ejecutar paradas técnicas de planta sin desvíos de tiempo ni presupuesto.",
-    canonical: "https://serviciosintegradosweb.com/blog/paradas-de-planta-industriales/",
-  },
-  "/blog/overhaul-industrial/": {
-    title: "Overhaul Industrial: Qué es y Cuándo Realizarlo | Servicios Integrados",
-    description: "Guía sobre reconstrucción completa de maquinaria industrial, desmontaje, rectificado, tolerancias y puesta a punto de líneas críticas de producción.",
-    canonical: "https://serviciosintegradosweb.com/blog/overhaul-industrial/",
-  },
-  "/blog/analisis-causa-raiz-mantenimiento/": {
-    title: "Análisis de Causa Raíz (RCA) en Mantenimiento | Servicios Integrados",
-    description: "Metodología práctica para aplicar 5 Porqués, Diagrama de Ishikawa y análisis de causa raíz para eliminar averías mecánicas recurrentes en planta.",
-    canonical: "https://serviciosintegradosweb.com/blog/analisis-causa-raiz-mantenimiento/",
-  },
-  "/blog/confiabilidad-industrial-mantenimiento-autonomo/": {
-    title: "Confiabilidad Industrial y Mantenimiento Autónomo | Servicios Integrados",
-    description: "Cómo integrar a los operadores de línea en rutinas de inspección, limpieza y lubricación bajo el método Líder FARO® para reducir paradas imprevistas.",
-    canonical: "https://serviciosintegradosweb.com/blog/confiabilidad-industrial-mantenimiento-autonomo/",
-  },
-  "/privacidad/": {
-    title: "Política de Privacidad | Servicios Integrados",
-    description: "Política de privacidad y protección de datos personales de Servicios Integrados.",
-    canonical: "https://serviciosintegradosweb.com/privacidad/",
-  },
-};
+function escapeText(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** JSON dentro de <script>: se escapa "<" para que ningún texto pueda cerrar la etiqueta. */
+function jsonForScript(data: object): string {
+  return JSON.stringify(data, null, 2).replace(/</g, "\\u003c");
+}
 
 async function runPrerender() {
   console.log("🚀 [SSG] Iniciando pre-rendering de páginas públicas para SEO...");
@@ -137,7 +57,8 @@ async function runPrerender() {
 
   let successCount = 0;
 
-  for (const [route, meta] of Object.entries(PAGES_METADATA)) {
+  for (const page of PAGES) {
+    const route = page.path;
     if (!routesMap[route]) {
       console.warn(`⚠️ [SSG] Advertencia: La ruta ${route} no tiene componente mapeado en routesMap.`);
       continue;
@@ -145,53 +66,61 @@ async function runPrerender() {
 
     try {
       const pageBodyHtml = renderRouteHtml(route);
+      const url = `${SITE_URL}${route}`;
+      const title = escapeAttr(page.title);
+      const description = escapeAttr(page.description);
+      const image = page.image || DEFAULT_OG_IMAGE;
+      const isArticle = page.kind === "article";
+      const faqs =
+        route === "/"
+          ? FAQ_DATA.map((item) => ({ question: item.question, answer: item.answer }))
+          : PAGE_FAQS[route] || [];
 
-      // Replace metadata and HTML in template
       let html = baseHtml;
+      const replaceOrFail = (pattern: RegExp, replacement: string, name: string) => {
+        if (!pattern.test(html)) throw new Error(`No se encontró ${name} en la plantilla`);
+        // Función como reemplazo: así un "$" en los textos no se interpreta como patrón.
+        html = html.replace(pattern, () => replacement);
+      };
 
-      // Replace title
-      html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${meta.title}</title>`);
+      replaceOrFail(/<title>[\s\S]*?<\/title>/i, `<title>${escapeText(page.title)}</title>`, "<title>");
+      replaceOrFail(/<meta[^>]+name=["']description["'][^>]*>/i, `<meta name="description" content="${description}" />`, "description");
+      replaceOrFail(/<link[^>]+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${url}" />`, "canonical");
+      replaceOrFail(/<meta[^>]+property=["']og:type["'][^>]*>/i, `<meta property="og:type" content="${isArticle ? "article" : "website"}" />`, "og:type");
+      replaceOrFail(/<meta[^>]+property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${title}" />`, "og:title");
+      replaceOrFail(/<meta[^>]+property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${description}" />`, "og:description");
+      replaceOrFail(/<meta[^>]+property=["']og:url["'][^>]*>/i, `<meta property="og:url" content="${url}" />`, "og:url");
+      replaceOrFail(/<meta[^>]+property=["']og:image["'][^>]*>/i, `<meta property="og:image" content="${image}" />`, "og:image");
+      replaceOrFail(/<meta[^>]+property=["']og:image:secure_url["'][^>]*>/i, `<meta property="og:image:secure_url" content="${image}" />`, "og:image:secure_url");
+      replaceOrFail(/<meta[^>]+name=["']twitter:title["'][^>]*>/i, `<meta name="twitter:title" content="${title}" />`, "twitter:title");
+      replaceOrFail(/<meta[^>]+name=["']twitter:description["'][^>]*>/i, `<meta name="twitter:description" content="${description}" />`, "twitter:description");
+      replaceOrFail(/<meta[^>]+name=["']twitter:image["'][^>]*>/i, `<meta name="twitter:image" content="${image}" />`, "twitter:image");
 
-      // Replace meta description
-      html = html.replace(
-        /<meta[^>]+name=["']description["'][^>]*>/i,
-        `<meta name="description" content="${meta.description}" />`
-      );
+      if (page.image) {
+        // Las imágenes propias de una página no tienen las medidas de la imagen OG por defecto.
+        html = html.replace(/\s*<meta[^>]+property=["']og:image:(width|height)["'][^>]*>/gi, "");
+      }
 
-      // Replace canonical tag
-      html = html.replace(
-        /<link[^>]+rel=["']canonical["'][^>]*>/i,
-        `<link rel="canonical" href="${meta.canonical}" />`
-      );
+      if (isArticle) {
+        const articleMeta = [
+          page.datePublished && `<meta property="article:published_time" content="${page.datePublished}" />`,
+          page.dateModified && `<meta property="article:modified_time" content="${page.dateModified}" />`,
+        ]
+          .filter(Boolean)
+          .join("\n    ");
+        html = html.replace(/(<meta[^>]+property=["']og:url["'][^>]*>)/i, (match) => `${match}\n    ${articleMeta}`);
+      }
 
-      // Replace Open Graph tags
-      html = html.replace(
-        /<meta[^>]+property=["']og:title["'][^>]*>/i,
-        `<meta property="og:title" content="${meta.ogTitle || meta.title}" />`
-      );
-      html = html.replace(
-        /<meta[^>]+property=["']og:description["'][^>]*>/i,
-        `<meta property="og:description" content="${meta.ogDescription || meta.description}" />`
-      );
-      html = html.replace(
-        /<meta[^>]+property=["']og:url["'][^>]*>/i,
-        `<meta property="og:url" content="${meta.canonical}" />`
-      );
-
-      // Replace Twitter tags
-      html = html.replace(
-        /<meta[^>]+name=["']twitter:title["'][^>]*>/i,
-        `<meta name="twitter:title" content="${meta.ogTitle || meta.title}" />`
-      );
-      html = html.replace(
-        /<meta[^>]+name=["']twitter:description["'][^>]*>/i,
-        `<meta name="twitter:description" content="${meta.ogDescription || meta.description}" />`
+      replaceOrFail(
+        /<script type="application\/ld\+json">[\s\S]*?<\/script>/i,
+        `<script type="application/ld+json">\n${jsonForScript(buildJsonLd(page, faqs))}\n    </script>`,
+        "JSON-LD"
       );
 
       // Inject rendered content inside <div id="root"></div>
       html = html.replace(
         /<div id=["']root["']>[\s\S]*?<\/div>/i,
-        `<div id="root" data-prerendered-path="${route}">${pageBodyHtml}</div>`
+        () => `<div id="root" data-prerendered-path="${route}">${pageBodyHtml}</div>`
       );
 
       // Determine destination file path
@@ -212,6 +141,14 @@ async function runPrerender() {
       console.error(`❌ [SSG] Error generando página para ${route}:`, err.message);
     }
   }
+
+  if (successCount !== PAGES.length) {
+    throw new Error(`[SSG] Solo se generaron ${successCount} de ${PAGES.length} páginas.`);
+  }
+
+  // sitemap.xml se genera con la misma lista de páginas (fechas reales de cambio)
+  fs.writeFileSync(path.join(DIST_PUBLIC, "sitemap.xml"), buildSitemapXml(), "utf-8");
+  console.log(`🗺️  [SSG] sitemap.xml generado con ${PAGES.length} URLs.`);
 
   // Clean up temporary bundle
   try {

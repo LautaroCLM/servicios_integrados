@@ -122,7 +122,7 @@ export function ContactSection() {
       id="contacto"
       className="relative overflow-hidden bg-[#6d28d9] px-5 py-24 text-[#fff7ee] md:px-10 md:py-36"
     >
-      <div className="absolute bottom-[-16vw] right-[-4vw] pointer-events-none font-display text-[50vw] font-bold leading-none tracking-[-.12em] text-[#10181d]/10">
+      <div aria-hidden="true" className="absolute bottom-[-16vw] right-[-4vw] pointer-events-none font-display text-[50vw] font-bold leading-none tracking-[-.12em] text-[#10181d]/10">
         SI
       </div>
 
@@ -132,7 +132,7 @@ export function ContactSection() {
           <Reveal>
             <p className="eyebrow text-[#fff7ee]/80">Próximo Paso · Asistencia Técnica</p>
             <h2 className="headline mt-6 max-w-[650px] text-[clamp(2.1rem,6.5vw,6.5rem)] text-[#fff7ee]">
-              Hablemos de su <span className="text-[#10181d]">producción.</span>
+              Hablemos de su <span className="underline decoration-[#10181d] decoration-4 underline-offset-[0.12em]">producción.</span>
             </h2>
 
             <p className="mt-6 max-w-[480px] text-base leading-7 text-[#fff7ee]/90">
