@@ -10,15 +10,35 @@ import { ThemeProvider } from "./contexts/ThemeContext";
  * también se usa en el prerender (scripts/ssr-routes.tsx), así el HTML estático queda
  * visible mientras se descarga el JS de la página y React lo hidrata sin re-dibujarlo.
  */
-function page(loader: () => Promise<{ default: ComponentType }>) {
-  const LazyPage = lazy(loader);
-  return function Page() {
+type PageModule = { default: ComponentType };
+type PageComponent = (() => ReactNode) & { preload: () => Promise<PageModule> };
+
+let appStarted = false;
+
+/** main.tsx avisa cuando la app ya tomó el control de la página. */
+export function markAppStarted() {
+  appStarted = true;
+}
+
+function page(loader: () => Promise<PageModule>): PageComponent {
+  const LazyPage = lazy(() =>
+    loader().catch((error) => {
+      // Al navegar dentro del sitio, si el JS de la página no se descarga (sin conexión o
+      // versión nueva publicada), se recarga para mostrar el HTML estático de esa URL.
+      // No hay bucle: main.tsx no inicia la app si el JS vuelve a fallar.
+      if (!appStarted || !import.meta.env.PROD) throw error;
+      window.location.reload();
+      return new Promise<PageModule>(() => {});
+    })
+  );
+  function Page() {
     return (
       <Suspense fallback={null}>
         <LazyPage />
       </Suspense>
     );
-  };
+  }
+  return Object.assign(Page, { preload: loader });
 }
 
 const Home = page(() => import("./pages/Home"));
@@ -41,48 +61,60 @@ const AutonomousMaintenanceArticle = page(() => import("@/pages/articles/Autonom
 const PrivacyPolicy = page(() => import("@/pages/PrivacyPolicy"));
 const NotFound = page(() => import("@/pages/NotFound"));
 
+const ROUTES: Array<[path: string, component: PageComponent]> = [
+  ["/", Home],
+  ["/mantenimiento-industrial", IndustrialMaintenance],
+  ["/mantenimiento-industrial/", IndustrialMaintenance],
+  ["/ingenieria-de-mantenimiento", MaintenanceEngineering],
+  ["/ingenieria-de-mantenimiento/", MaintenanceEngineering],
+  ["/confiabilidad-industrial", IndustrialReliability],
+  ["/confiabilidad-industrial/", IndustrialReliability],
+  ["/torneria-mecanizado", MachiningTurnery],
+  ["/torneria-mecanizado/", MachiningTurnery],
+  ["/fabricacion-acero-inoxidable", StainlessSteelManufacturing],
+  ["/fabricacion-acero-inoxidable/", StainlessSteelManufacturing],
+  ["/refrigeracion-industrial", IndustrialRefrigeration],
+  ["/refrigeracion-industrial/", IndustrialRefrigeration],
+  ["/mantenimiento-maquinas-chocolate", ChocolateMachinesMaintenance],
+  ["/mantenimiento-maquinas-chocolate/", ChocolateMachinesMaintenance],
+  ["/mantenimiento-hornos-industriales", IndustrialOvensMaintenance],
+  ["/mantenimiento-hornos-industriales/", IndustrialOvensMaintenance],
+  ["/blog", BlogIndex],
+  ["/blog/", BlogIndex],
+  ["/blog/mantenimiento-preventivo-industrial", PreventiveMaintenanceArticle],
+  ["/blog/mantenimiento-preventivo-industrial/", PreventiveMaintenanceArticle],
+  ["/blog/mantenimiento-predictivo-industrial", PredictiveMaintenanceArticle],
+  ["/blog/mantenimiento-predictivo-industrial/", PredictiveMaintenanceArticle],
+  ["/blog/mantenimiento-correctivo-vs-preventivo", CorrectiveVsPreventiveArticle],
+  ["/blog/mantenimiento-correctivo-vs-preventivo/", CorrectiveVsPreventiveArticle],
+  ["/blog/paradas-de-planta-industriales", PlantShutdownsArticle],
+  ["/blog/paradas-de-planta-industriales/", PlantShutdownsArticle],
+  ["/blog/overhaul-industrial", IndustrialOverhaulArticle],
+  ["/blog/overhaul-industrial/", IndustrialOverhaulArticle],
+  ["/blog/analisis-causa-raiz-mantenimiento", RootCauseAnalysisArticle],
+  ["/blog/analisis-causa-raiz-mantenimiento/", RootCauseAnalysisArticle],
+  ["/blog/confiabilidad-industrial-mantenimiento-autonomo", AutonomousMaintenanceArticle],
+  ["/blog/confiabilidad-industrial-mantenimiento-autonomo/", AutonomousMaintenanceArticle],
+  ["/privacidad", PrivacyPolicy],
+  ["/privacidad/", PrivacyPolicy],
+  ["/politica-de-privacidad", PrivacyPolicy],
+  ["/politica-de-privacidad/", PrivacyPolicy],
+  ["/404", NotFound],
+  ["/404/", NotFound],
+];
+
+/** Descarga el JS de la página de una ruta antes de iniciar la app. */
+export function preloadPage(pathname: string) {
+  const match = ROUTES.find(([path]) => path === pathname);
+  return (match ? match[1] : NotFound).preload();
+}
+
 function Router() {
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/mantenimiento-industrial"} component={IndustrialMaintenance} />
-      <Route path={"/mantenimiento-industrial/"} component={IndustrialMaintenance} />
-      <Route path={"/ingenieria-de-mantenimiento"} component={MaintenanceEngineering} />
-      <Route path={"/ingenieria-de-mantenimiento/"} component={MaintenanceEngineering} />
-      <Route path={"/confiabilidad-industrial"} component={IndustrialReliability} />
-      <Route path={"/confiabilidad-industrial/"} component={IndustrialReliability} />
-      <Route path={"/torneria-mecanizado"} component={MachiningTurnery} />
-      <Route path={"/torneria-mecanizado/"} component={MachiningTurnery} />
-      <Route path={"/fabricacion-acero-inoxidable"} component={StainlessSteelManufacturing} />
-      <Route path={"/fabricacion-acero-inoxidable/"} component={StainlessSteelManufacturing} />
-      <Route path={"/refrigeracion-industrial"} component={IndustrialRefrigeration} />
-      <Route path={"/refrigeracion-industrial/"} component={IndustrialRefrigeration} />
-      <Route path={"/mantenimiento-maquinas-chocolate"} component={ChocolateMachinesMaintenance} />
-      <Route path={"/mantenimiento-maquinas-chocolate/"} component={ChocolateMachinesMaintenance} />
-      <Route path={"/mantenimiento-hornos-industriales"} component={IndustrialOvensMaintenance} />
-      <Route path={"/mantenimiento-hornos-industriales/"} component={IndustrialOvensMaintenance} />
-      <Route path={"/blog"} component={BlogIndex} />
-      <Route path={"/blog/"} component={BlogIndex} />
-      <Route path={"/blog/mantenimiento-preventivo-industrial"} component={PreventiveMaintenanceArticle} />
-      <Route path={"/blog/mantenimiento-preventivo-industrial/"} component={PreventiveMaintenanceArticle} />
-      <Route path={"/blog/mantenimiento-predictivo-industrial"} component={PredictiveMaintenanceArticle} />
-      <Route path={"/blog/mantenimiento-predictivo-industrial/"} component={PredictiveMaintenanceArticle} />
-      <Route path={"/blog/mantenimiento-correctivo-vs-preventivo"} component={CorrectiveVsPreventiveArticle} />
-      <Route path={"/blog/mantenimiento-correctivo-vs-preventivo/"} component={CorrectiveVsPreventiveArticle} />
-      <Route path={"/blog/paradas-de-planta-industriales"} component={PlantShutdownsArticle} />
-      <Route path={"/blog/paradas-de-planta-industriales/"} component={PlantShutdownsArticle} />
-      <Route path={"/blog/overhaul-industrial"} component={IndustrialOverhaulArticle} />
-      <Route path={"/blog/overhaul-industrial/"} component={IndustrialOverhaulArticle} />
-      <Route path={"/blog/analisis-causa-raiz-mantenimiento"} component={RootCauseAnalysisArticle} />
-      <Route path={"/blog/analisis-causa-raiz-mantenimiento/"} component={RootCauseAnalysisArticle} />
-      <Route path={"/blog/confiabilidad-industrial-mantenimiento-autonomo"} component={AutonomousMaintenanceArticle} />
-      <Route path={"/blog/confiabilidad-industrial-mantenimiento-autonomo/"} component={AutonomousMaintenanceArticle} />
-      <Route path={"/privacidad"} component={PrivacyPolicy} />
-      <Route path={"/privacidad/"} component={PrivacyPolicy} />
-      <Route path={"/politica-de-privacidad"} component={PrivacyPolicy} />
-      <Route path={"/politica-de-privacidad/"} component={PrivacyPolicy} />
-      <Route path={"/404"} component={NotFound} />
-      <Route path={"/404/"} component={NotFound} />
+      {ROUTES.map(([path, component]) => (
+        <Route key={path} path={path} component={component} />
+      ))}
       {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>

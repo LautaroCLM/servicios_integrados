@@ -1,5 +1,5 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
-import App from "./App";
+import App, { markAppStarted, preloadPage } from "./App";
 import "./index.css";
 
 const container = document.getElementById("root")!;
@@ -11,7 +11,16 @@ const normalize = (p: string) => p.replace(/\/+$/, "") || "/";
 const prerenderedPath = container.dataset.prerenderedPath;
 
 if (prerenderedPath && normalize(prerenderedPath) === normalize(window.location.pathname)) {
-  hydrateRoot(container, <App />);
+  // Primero se descarga el JS de la página. Si falla (Googlebot a veces no lo baja, o hay mala
+  // conexión), no se hidrata: el HTML estático queda visible y sus enlaces siguen funcionando.
+  preloadPage(window.location.pathname)
+    .then(() => {
+      hydrateRoot(container, <App />);
+      markAppStarted();
+    })
+    .catch((error) => {
+      console.error("No se pudo cargar el código de la página; se muestra la versión estática.", error);
+    });
 } else {
   container.innerHTML = "";
   createRoot(container).render(<App />);
