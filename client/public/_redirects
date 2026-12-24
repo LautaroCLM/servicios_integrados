@@ -1,5 +1,4 @@
-# API Proxy para Netlify Functions
-/api/contact                  /.netlify/functions/contact   200!
+# /api/contact lo atiende netlify/functions/contact.ts (config.path): no redirigirlo
 
 # Redirección canónica 301 directa para evitar cadenas
 /politica-de-privacidad       /privacidad/                  301!
