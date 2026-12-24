@@ -1,0 +1,141 @@
+<link rel="preload" as="image" href="/img/logoapp2.webp" fetchpriority="high" />
+<style>
+  #intro { position: fixed; inset: 0; z-index: 9999; overflow: hidden; contain: strict; }
+  #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #intro .intro-brand { position: absolute; display: flex; align-items: center; gap: 0.75rem; color: #fff7ee; transform-origin: 0 0; }
+  #intro .intro-logo { position: relative; width: 2.75rem; height: 2.75rem; flex: none; }
+  #intro .intro-logo::before { content: ""; position: absolute; inset: 0; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%; background: rgb(255 255 255 / 0.1); }
+  #intro .intro-logo img { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); object-fit: contain; }
+  /* El mismo logo en dos partes: el engranaje gira y la figura del centro queda derecha. */
+  #intro .intro-gear { -webkit-mask: radial-gradient(circle closest-side, transparent 67%, #000 68%); mask: radial-gradient(circle closest-side, transparent 67%, #000 68%); }
+  #intro .intro-runner { clip-path: circle(34.5%); }
+  #intro .intro-name { overflow: hidden; }
+  /* El logo real del encabezado espera a que llegue el de la animación. */
+  .intro-on header a[href="/#inicio"] { opacity: 0; }
+</style>
+<script>
+  /* Animación de entrada de la portada: logo, nombre y olas que suben y descubren la página.
+     Se ve una vez por visita. Va incrustada en el HTML para empezar antes de que cargue la app. */
+  (function () {
+    var root = document.documentElement, force = /[?&]intro\b/.test(location.search);
+    try {
+      if (location.pathname !== "/" || location.hash || !root.animate) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!force && sessionStorage.getItem("intro")) return;
+      sessionStorage.setItem("intro", "1");
+    } catch (e) {
+      return; // sin sessionStorage no se puede recordar que ya se vio
+    }
+
+    // Capas de la ola, de adelante (la pantalla oscura) hacia atrás: [color izquierdo, color derecho].
+    var layers = [["#10181d", "#10181d"], ["#1c1b45", "#2e1a6b"], ["#4c1d95", "#6d28d9"], ["#6d28d9", "#8b5cf6"], ["#a78bfa", "#c4b5fd"], ["#ddd6fe", "#fff7ee"]];
+    var box = document.createElement("div");
+    box.id = "intro";
+    box.setAttribute("aria-hidden", "true");
+    box.innerHTML =
+      '<canvas></canvas>' +
+      '<div class="intro-brand"><div class="intro-logo"><img class="intro-gear" src="/img/logoapp2.webp" alt=""><img class="intro-runner" src="/img/logoapp2.webp" alt=""></div>' +
+      '<div class="intro-name"><div class="font-display text-[1.25rem] font-bold leading-none tracking-[-0.05em] uppercase whitespace-nowrap">Servicios <span class="text-[#a78bfa]">Integrados</span></div>' +
+      '<div class="mt-1 hidden text-[0.6875rem] font-bold uppercase tracking-[0.14em] opacity-80 sm:block whitespace-nowrap">Mantenimiento · Ingeniería · Confiabilidad</div></div></div>';
+    document.body.prepend(box);
+    root.classList.add("intro-on");
+
+    var canvas = box.querySelector("canvas"), ctx = canvas.getContext("2d"), brand = box.querySelector(".intro-brand"), logo = box.querySelector(".intro-logo"),
+      gear = box.querySelector(".intro-gear"), runner = box.querySelector(".intro-runner"), name = box.querySelector(".intro-name");
+    var speed = 1, anims = [], over = false;
+    var OUT = "cubic-bezier(0.22, 1, 0.36, 1)", SWEEP = "cubic-bezier(0.65, 0, 0.2, 1)";
+    function play(el, frames, duration, easing, delay) {
+      var a = el.animate(frames, { duration: duration, easing: easing, delay: delay || 0, fill: "both" });
+      a.playbackRate = speed;
+      anims.push(a);
+      return a.finished;
+    }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms / speed); }); }
+    // La letra de la marca llega aparte: el nombre la espera un momento para no cambiar de forma a la vista.
+    function font() {
+      return document.fonts.load('700 20px "Space Grotesk"').then(function (found) { if (!found.length && !over) return wait(60).then(font); }).catch(function () {});
+    }
+    function end() {
+      if (over) return;
+      over = true;
+      root.classList.remove("intro-on");
+      box.remove();
+      ["pointerdown", "wheel", "touchmove", "keydown"].forEach(function (t) { removeEventListener(t, hurry); });
+    }
+    // Cualquier gesto la acelera: nadie queda esperando.
+    function hurry() { speed = 4; anims.forEach(function (a) { a.playbackRate = speed; }); }
+    ["pointerdown", "wheel", "touchmove", "keydown"].forEach(function (t) { addEventListener(t, hurry, { passive: true }); });
+    setTimeout(end, 7000);
+
+    // Lugar del logo: el del encabezado real. Desde ahí se lo lleva al centro, agrandado.
+    var home = { x: innerWidth < 768 ? 20 : 40, y: innerWidth < 768 ? 16 : 22 };
+    function place() {
+      var target = document.querySelector('header a[href="/#inicio"]');
+      if (target && target.offsetWidth) { var r = target.getBoundingClientRect(); home = { x: r.left, y: r.top + (r.height - brand.offsetHeight) / 2 }; }
+      brand.style.left = home.x + "px";
+      brand.style.top = home.y + "px";
+    }
+    function centered(width, zoom) {
+      var s = Math.min(2.4, (box.clientWidth - 48) / brand.offsetWidth) * (zoom || 1);
+      return "translate(" + ((box.clientWidth - width * s) / 2 - home.x) + "px," + ((innerHeight - brand.offsetHeight * s) / 2 - home.y) + "px) scale(" + s + ")";
+    }
+    // Olas: cada capa tapa desde arriba hasta un borde ondulado. Primero se asoman abajo (peek);
+    // después suben una tras otra (sweep), en diagonal y aplanándose, hasta descubrir la página.
+    // Las dos claras pasan casi juntas, para no tapar el nombre (también claro) más que un instante.
+    var RISE = 1050, STARTS = [0, 110, 215, 305, 365, 405], peek = 0, sweep = -1, before = 0, clock = 0, swept, done = new Promise(function (r) { swept = r; });
+    function ease(p) { p = Math.max(0, Math.min(1, p)); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+    function draw(now) {
+      if (over) return;
+      var dt = before ? Math.min(now - before, 100) * speed : 0;
+      before = now; clock += dt; peek += dt;
+      if (sweep >= 0) sweep += dt;
+      var d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      ctx.clearRect(0, 0, w, h);
+      var q = ease(peek / 1300);
+      for (var k = layers.length - 1; k >= 0; k--) {
+        var p = sweep < 0 ? 0 : ease((sweep - STARTS[k]) / RISE), arc = Math.sin(Math.PI * p);
+        if (p === 1) continue;
+        var from = 1.08 - q * (0.24 - k * 0.045), mid = from + (-0.3 - from) * p, tilt = 1.05 * arc, amp = 0.03 + 0.08 * arc;
+        var fill = ctx.createLinearGradient(0, 0, w, 0);
+        fill.addColorStop(0, layers[k][0]); fill.addColorStop(1, layers[k][1]);
+        ctx.fillStyle = fill;
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        for (var n = 0; n <= 40; n++) {
+          var u = n / 40;
+          ctx.lineTo(u * w, h * (mid + tilt * (u - 0.5) + amp * Math.sin(5.6 * u + k * 0.75 + clock / 900)));
+        }
+        ctx.lineTo(w, 0); ctx.fill();
+      }
+      if (sweep > RISE + STARTS[layers.length - 1]) return swept();
+      requestAnimationFrame(draw);
+    }
+    name.style.visibility = logo.style.visibility = "hidden";
+    draw(performance.now());
+
+    Promise.race([gear.decode().catch(function () {}), wait(900)]).then(function () {
+      place();
+      logo.style.visibility = "visible";
+      brand.style.transform = centered(logo.offsetWidth, 1.5);
+      play(logo, [{ transform: "scale(0.3)", opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: "scale(1)", opacity: 1 }], 800, OUT);
+      play(gear, [{ transform: "rotate(-200deg)" }, { transform: "rotate(0deg)" }], 1100, OUT);
+      play(runner, [{ transform: "scale(0.4)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], 600, OUT, 160);
+      return Promise.all([wait(700), Promise.race([font(), wait(1000)])]);
+    }).then(function () {
+      place();
+      name.style.visibility = "visible";
+      play(brand, [{ transform: centered(logo.offsetWidth, 1.5) }, { transform: centered(brand.offsetWidth) }], 700, OUT);
+      play(name, [{ clipPath: "inset(0 100% 0 0)", transform: "translateX(-14px)" }, { clipPath: "inset(0 0% 0 0)", transform: "none" }], 750, OUT);
+      return wait(750);
+    }).then(function () {
+      place();
+      box.style.pointerEvents = "none";
+      play(brand, [{ transform: centered(brand.offsetWidth) }, { transform: "none" }], 1000, SWEEP);
+      document.querySelectorAll("main h1, main h1 + div").forEach(function (el, i) {
+        el.animate([{ transform: "translateY(" + (90 + i * 50) + "px)" }, { transform: "none" }], { duration: 1100, delay: 350 / speed, easing: OUT, fill: "backwards" });
+      });
+      sweep = 0;
+      return done;
+    }).then(end, end);
+  })();
+</script>
