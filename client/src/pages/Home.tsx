@@ -27,10 +27,10 @@ export default function Home() {
         <TrustBand />
         <AboutSection />
         <ServicesSection />
+        <ClientsSection />
         <SectorsSection />
         <FaroSection />
         <MethodologySection />
-        <ClientsSection />
         <HomeFaqSection />
         <ContactSection />
       </main>

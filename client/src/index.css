@@ -147,9 +147,17 @@
   .outline-button { align-items: center; border: 1px solid currentColor; color: inherit; display: inline-flex; font-family: "Space Grotesk", sans-serif; font-size: .78rem; font-weight: 700; gap: .85rem; letter-spacing: .06em; padding: calc(1rem - 1px) 1.2rem; text-transform: uppercase; transition: background 180ms cubic-bezier(0.23, 1, 0.32, 1), color 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
   .outline-button:hover { background: currentColor; color: #10181d; }
   .outline-button:active { transform: scale(.97); }
+  /* La app no pudo iniciarse (ver main.tsx): mostrar lo que espera una animación de entrada. */
+  .static-page #root [style*="opacity:0"] { opacity: 1 !important; transform: none !important; }
   .hero-corner { border-color: rgb(255 247 238 / .45); height: 1.5rem; position: absolute; width: 1.5rem; }
   @media (min-width: 640px) { .container { padding-left: 1.5rem; padding-right: 1.5rem; } }
   @media (min-width: 1024px) { .container { padding-left: 2rem; padding-right: 2rem; max-width: 1280px; } }
+}
+
+/* Con "reducir movimiento", framer-motion no anima, pero el HTML prerenderizado trae las
+   secciones con opacity:0 y React no corrige ese estilo al hidratar: quedaban invisibles. */
+@media (prefers-reduced-motion: reduce) {
+  main [style*="opacity:0;transform"] { opacity: 1 !important; transform: none !important; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

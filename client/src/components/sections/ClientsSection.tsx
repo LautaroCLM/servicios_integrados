@@ -56,10 +56,12 @@ export function ClientsSection() {
           <div className="overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
             <img
               src="/images/empresas_confian.webp"
+              width={942}
+              height={519}
               alt="Empresas que confían en Servicios Integrados: Bonafide, Nevares, Alfajor Jorgito, Codeland, El Paulista Biznikke, Fideos 308, Risbio, Pilares Compañía Alimenticia, Icedream, El Makzal"
               loading="lazy"
               decoding="async"
-              className="w-full object-cover"
+              className="h-auto w-full object-cover"
             />
           </div>
         </Reveal>
