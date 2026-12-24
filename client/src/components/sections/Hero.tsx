@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 export function Hero() {
@@ -50,12 +49,7 @@ export function Hero() {
               Mantenimiento industrial para la{" "}
               <span className="text-[#7c3aed]">industria alimenticia.</span>
             </h1>
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7, duration: 0.65, ease: [0.23, 1, 0.32, 1] }}
-              className="mt-8 flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between"
-            >
+            <div className="mt-8 flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
               {/* En celular los botones van antes del párrafo para que se vean en la primera pantalla */}
               <p className="order-2 max-w-[540px] text-[1rem] leading-7 text-[#fff7ee]/80 sm:order-none">
                 Diseñamos, fabricamos, mantenemos y optimizamos equipos industriales para que su producción nunca se detenga. Más de 30 años de trayectoria, especialistas en el sector alimenticio.
@@ -68,7 +62,7 @@ export function Hero() {
                   Conocer servicios <ArrowDown size={17} />
                 </a>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

@@ -19,6 +19,8 @@ if (prerenderedPath && normalize(prerenderedPath) === normalize(window.location.
       markAppStarted();
     })
     .catch((error) => {
+      // Las secciones con animación de entrada vienen ocultas en el HTML: se muestran sin animar.
+      document.documentElement.classList.add("static-page");
       console.error("No se pudo cargar el código de la página; se muestra la versión estática.", error);
     });
 } else {

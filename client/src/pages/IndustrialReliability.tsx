@@ -1,3 +1,4 @@
+import { FaroProgram } from "@/components/sections/FaroProgram";
 import { Footer } from "@/components/sections/Footer";
 import { Header } from "@/components/sections/Header";
 import {
@@ -194,41 +195,10 @@ export default function IndustrialReliability() {
           </div>
         </section>
 
-        {/* Método Líder FARO Highlight */}
+        <FaroProgram />
+
         <section className="px-5 py-20 md:px-10 md:py-28">
           <div className="mx-auto max-w-[1600px]">
-            <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-[#a78bfa]">
-                  Metodología Exclusiva
-                </span>
-                <h2 className="headline mt-3 text-3xl font-extrabold sm:text-4xl text-white">
-                  Método Líder FARO®: Filosofía de Campo
-                </h2>
-                <p className="mt-5 text-sm sm:text-base leading-relaxed text-[#fff7ee]/80">
-                  Desarrollado a partir de más de tres décadas de experiencia en plantas industriales, el Método Líder FARO® estructura la formación operativa bajo un esquema 70/20/10:
-                </p>
-
-                <div className="mt-6 grid gap-3 text-xs sm:text-sm">
-                  <div className="rounded-lg border border-white/10 bg-white/5 p-4 flex items-center justify-between">
-                    <span className="font-display font-bold text-white">70% Ejecución en Campo</span>
-                    <span className="text-[#a78bfa] font-bold">Aprender Haciendo</span>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-white/5 p-4 flex items-center justify-between">
-                    <span className="font-display font-bold text-white">20% Entrenamiento Práctico</span>
-                    <span className="text-[#a78bfa] font-bold">Coaching Técnico</span>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-white/5 p-4 flex items-center justify-between">
-                    <span className="font-display font-bold text-white">10% Conceptos Esenciales</span>
-                    <span className="text-[#a78bfa] font-bold">Fundamento Teórico</span>
-                  </div>
-                </div>
-
-                <p className="mt-5 text-xs text-[#fff7ee]/65 leading-relaxed">
-                  Apoyado en los 4 pilares: <strong>Fortaleza</strong>, <strong>Acción</strong>, <strong>Responsabilidad</strong> y <strong>Orientación</strong>, sustentados sobre el estándar innegociable de la <strong>Disciplina</strong>.
-                </p>
-              </div>
-
               {/* Contextual Synergy Box */}
               <div className="rounded-2xl border border-[#a78bfa]/30 bg-gradient-to-br from-[#6d28d9]/20 via-[#10181d] to-[#162229] p-8 sm:p-10 shadow-xl">
                 <span className="inline-block rounded-full bg-[#6d28d9]/40 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#a78bfa]">
@@ -266,7 +236,6 @@ export default function IndustrialReliability() {
                   </Link>
                 </div>
               </div>
-            </div>
           </div>
         </section>
 

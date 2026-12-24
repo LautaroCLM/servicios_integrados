@@ -6,9 +6,9 @@ import { SERVICES } from "@shared/seo";
 const navItems = [
   ["Nosotros", "/#nosotros"],
   ["Servicios", "/#servicios"],
+  ["Clientes", "/#clientes"],
   ["Especialista", "/#especialidad"],
   ["Entrenamiento", "/#metodo-faro"],
-  ["Clientes", "/#clientes"],
   ["Blog", "/blog/"],
   ["Contacto", "/#contacto"],
 ] as const;

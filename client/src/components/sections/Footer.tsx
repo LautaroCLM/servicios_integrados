@@ -4,10 +4,10 @@ import { Brand } from "./Header";
 const navItems = [
   ["Nosotros", "/#nosotros"],
   ["Servicios", "/#servicios"],
+  ["Clientes", "/#clientes"],
   ["Especialista", "/#especialidad"],
   ["Entrenamiento", "/#metodo-faro"],
   ["Metodología", "/#metodologia"],
-  ["Clientes", "/#clientes"],
   ["Contacto", "/#contacto"],
 ] as const;
 
