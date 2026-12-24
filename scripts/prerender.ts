@@ -34,6 +34,9 @@ async function runPrerender() {
 
   const baseHtml = fs.readFileSync(templatePath, "utf-8");
 
+  // Animación de entrada (logo y olas), solo en la portada. Va antes del contenido para que se vea desde el primer momento.
+  const introHtml = fs.readFileSync(path.join(PROJECT_ROOT, "client", "src", "intro.html"), "utf-8");
+
   // 1. Bundle ssr-routes using esbuild JS API (no shell quoting issues)
   const bundlePath = path.resolve(PROJECT_ROOT, "dist", "prerender-bundle.js");
   const ssrRoutesPath = path.resolve(PROJECT_ROOT, "scripts", "ssr-routes.tsx");
@@ -117,10 +120,15 @@ async function runPrerender() {
         "JSON-LD"
       );
 
+      if (route === "/") {
+        // Fondo oscuro desde el primer cuadro: sin esto se ve un destello claro antes de la animación.
+        replaceOrFail(/<\/head>/i, "<style>body{background:#10181d}</style></head>", "</head>");
+      }
+
       // Inject rendered content inside <div id="root"></div>
       html = html.replace(
         /<div id=["']root["']>[\s\S]*?<\/div>/i,
-        () => `<div id="root" data-prerendered-path="${route}">${pageBodyHtml}</div>`
+        () => `${route === "/" ? introHtml : ""}<div id="root" data-prerendered-path="${route}">${pageBodyHtml}</div>`
       );
 
       // Determine destination file path
